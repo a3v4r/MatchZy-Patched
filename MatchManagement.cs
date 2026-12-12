@@ -473,9 +473,10 @@ namespace MatchZy
         }
 
         // Moves the players on the server to their match team. Players who have not picked a team yet are left alone: they are
-        // put on their team when they pick one.
+        // put on their team when they pick one. Without rosters nobody has a match team: players keep the team they picked.
         private void PlacePlayersOnMatchTeams()
         {
+            if (IsTeamWhitelistEmpty()) return;
             foreach (var player in playerData.Values)
             {
                 if (!player.IsValid || player.IsBot || player.IsHLTV || player.Connected != PlayerConnectedState.Connected) continue;
