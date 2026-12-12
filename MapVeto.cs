@@ -442,8 +442,10 @@ namespace MatchZy
             return teamSides[matchzyTeam] == "CT" ? (int)CsTeam.CounterTerrorist : (int)CsTeam.Terrorist;
         }
 
+        // Without rosters nobody has a match team: moving them would put everyone in spectator and leave the veto without captains.
         public void SwapPlayersToTeams()
         {
+            if (IsTeamWhitelistEmpty()) return;
             foreach (var key in playerData.Keys)
             {
                 if (!playerData[key].IsValid || playerData[key].IsBot) continue;
