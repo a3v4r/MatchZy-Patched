@@ -161,5 +161,6 @@
   "matchzy.pause.pauserequestcanceled": "{green}{0}{default} cancelou o pedido de pausa.",
   "matchzy.pause.unpausedby": "{green}{0}{default} retomou a partida.",
   "matchzy.pause.techhinttime": "Pausa técnica de {0} ({1}){2}. Tempo restante até qualquer um poder retomar: {3}",
-  "matchzy.pause.techhintawaiting": "Pausa técnica de {0} ({1}){2}. À espera de retomar."
+  "matchzy.pause.techhintawaiting": "Pausa técnica de {0} ({1}){2}. À espera de retomar.",
+  "matchzy.unknownplayer.spectator": "{green}{0}{default} não está nas equipas da partida e foi movido para espectadores."
 }

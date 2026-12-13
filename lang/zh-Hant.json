@@ -161,5 +161,6 @@
   "matchzy.pause.pauserequestcanceled": "{green}{0}{default} 取消了暫停請求。",
   "matchzy.pause.unpausedby": "{green}{0}{default} 解除了比賽暫停。",
   "matchzy.pause.techhinttime": "{0}（{1}）技術暫停{2}。距離任何人可解除暫停還剩：{3}",
-  "matchzy.pause.techhintawaiting": "{0}（{1}）技術暫停{2}。等待解除暫停。"
+  "matchzy.pause.techhintawaiting": "{0}（{1}）技術暫停{2}。等待解除暫停。",
+  "matchzy.unknownplayer.spectator": "{green}{0}{default} 不在本場比賽的陣容中，已移至觀察者。"
 }

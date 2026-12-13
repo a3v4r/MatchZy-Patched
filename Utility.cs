@@ -587,8 +587,16 @@ namespace MatchZy
                         CsTeam team = GetPlayerTeam(player);
                         if (team == CsTeam.None && player.UserId.HasValue)
                         {
-                            Server.ExecuteCommand($"kickid {(ushort)player.UserId}");
-                            continue;
+                            if (GetUnknownPlayerAction() == UnknownPlayerAction.Kick)
+                            {
+                                Server.ExecuteCommand($"kickid {(ushort)player.UserId}");
+                                continue;
+                            }
+                            // Kept on the server as a spectator; only one who got onto a team is moved back.
+                            if (player.Connected == PlayerConnectedState.Connected && (player.Team == CsTeam.CounterTerrorist || player.Team == CsTeam.Terrorist))
+                            {
+                                MoveUnknownPlayerToSpectator(player);
+                            }
                         }
                     }
 
@@ -1981,6 +1989,16 @@ namespace MatchZy
         {
             if (GetGameMode() == 2 && GetGameType() == 0) return true;
             return false;
+        }
+
+        // A player who is not in the rosters of the loaded match (matchzy_unknown_player_action spectator): moved to spectator,
+        // and kept there by the jointeam and player_team handlers until matchzy_addplayer puts the player on a team.
+        public void MoveUnknownPlayerToSpectator(CCSPlayerController player)
+        {
+            if (player.Team == CsTeam.Spectator) return;
+            Log($"[MoveUnknownPlayerToSpectator] STEAMID: {player.SteamID}, Name: {player.PlayerName} is not in the match rosters, moving to spectator");
+            PrintToAllChat(Localizer["matchzy.unknownplayer.spectator", player.PlayerName]);
+            SwitchPlayerTeam(player, CsTeam.Spectator);
         }
 
         public void KickPlayer(CCSPlayerController player)

@@ -16,6 +16,7 @@ MatchZy is a plugin for CS2 (Counter Strike 2) for running and managing practice
 - **Settings from `config.cfg` always apply.** It runs on the next frame after the plugin loads; on a cold server start the original could run it too early and silently ignore the settings.
 - **Tournament defaults:** 4 tactical timeouts of 20 s per map and none added in overtime (`live.cfg`); one technical pause per team per map, which either team can end after 15 minutes; neutral `[Server]` chat prefix and `{TEAM1} vs {TEAM2}` hostname; no credits message at match start.
 - **Whitelist:** a match config with an empty player list lets everyone in instead of kicking them.
+- **Players not in the rosters become spectators instead of being kicked** (`matchzy_unknown_player_action`, default `spectator`). A player who is not in the loaded match's rosters (nor in its `spectators`) is moved to spectator and kept there: picking a team, auto-balance and later checks do not put the player on a team or kick them. `matchzy_addplayer <steam64> <team1|team2|spec> "<name>"` moves a player who is on the server to that team right away, without reconnecting, and `matchzy_removeplayer <steam64>` moves the player to spectator instead of kicking. `kick` brings back the original behaviour. The setting can also be changed from a match config's `cvars`.
 
 ## Install
 

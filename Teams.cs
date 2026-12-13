@@ -113,6 +113,17 @@ namespace MatchZy
                 return;
             }
             command.ReplyToCommand($"Player {playerName} added to {playerTeam} successfully!");
+
+            // A player already on the server (e.g. kept as a spectator by matchzy_unknown_player_action) goes to the new team
+            // right away, without reconnecting.
+            if (ulong.TryParse(playerSteamId, out ulong addedSteamId))
+            {
+                CCSPlayerController? addedPlayer = Utilities.GetPlayerFromSteamId(addedSteamId);
+                if (addedPlayer != null && addedPlayer.IsValid && !addedPlayer.IsBot && !addedPlayer.IsHLTV && addedPlayer.Connected == PlayerConnectedState.Connected)
+                {
+                    SwitchPlayerTeam(addedPlayer, GetPlayerTeam(addedPlayer));
+                }
+            }
         }
 
         [ConsoleCommand("matchzy_removeplayer", "Removes the player from all the teams")]
@@ -145,9 +156,16 @@ namespace MatchZy
                 CCSPlayerController? removedPlayer = Utilities.GetPlayerFromSteamId(steamId);
                 if (IsPlayerValid(removedPlayer))
                 {
-                    Log($"Kicking player {removedPlayer!.PlayerName} - Not a player in this game (removed).");
-                    PrintToAllChat($"Kicking player {removedPlayer!.PlayerName} - Not a player in this game.");
-                    KickPlayer(removedPlayer);
+                    if (GetUnknownPlayerAction() == UnknownPlayerAction.Spectator)
+                    {
+                        MoveUnknownPlayerToSpectator(removedPlayer!);
+                    }
+                    else
+                    {
+                        Log($"Kicking player {removedPlayer!.PlayerName} - Not a player in this game (removed).");
+                        PrintToAllChat($"Kicking player {removedPlayer!.PlayerName} - Not a player in this game.");
+                        KickPlayer(removedPlayer);
+                    }
                 }
             }
             else

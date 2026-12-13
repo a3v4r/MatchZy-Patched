@@ -161,5 +161,6 @@
   "matchzy.pause.pauserequestcanceled": "{green}{0}{default} canceled their pause request.",
   "matchzy.pause.unpausedby": "{green}{0}{default} unpaused the match.",
   "matchzy.pause.techhinttime": "{0} ({1}) technical pause{2}. Time remaining before anyone can unpause: {3}",
-  "matchzy.pause.techhintawaiting": "{0} ({1}) technical pause{2}. Awaiting unpause."
+  "matchzy.pause.techhintawaiting": "{0} ({1}) technical pause{2}. Awaiting unpause.",
+  "matchzy.unknownplayer.spectator": "{green}{0}{default} is not in the match rosters and was moved to spectators."
 }

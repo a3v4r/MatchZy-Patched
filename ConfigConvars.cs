@@ -27,6 +27,10 @@ namespace MatchZy
 
         public FakeConVar<string> matchStartMessage = new("matchzy_match_start_message", "Message to show when the match starts. Use $$$ to break message into multiple lines. Set to \"\" to disable.", "");
 
+        public FakeConVar<string> unknownPlayerAction = new(UnknownPlayerLogic.CvarName, "What happens to a player who is not in the rosters of the loaded match: spectator (moved to spectator and kept there) or kick. Default: spectator", "spectator");
+
+        public UnknownPlayerAction GetUnknownPlayerAction() => UnknownPlayerLogic.Parse(unknownPlayerAction.Value);
+
         [ConsoleCommand("matchzy_whitelist_enabled_default", "Whether Whitelist is enabled by default or not. Default value: false")]
         public void MatchZyWLConvar(CCSPlayerController? player, CommandInfo command)
         {

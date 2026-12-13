@@ -308,7 +308,7 @@ namespace MatchZy
                 if ((isMatchSetup || isVeto) && !IsTeamWhitelistEmpty() && player != null && player.IsValid) {
                     if (int.TryParse(info.ArgByIndex(1), out int joiningTeam)) {
                         int playerTeam = (int)GetPlayerTeam(player);
-                        if (joiningTeam != playerTeam) {
+                        if (!UnknownPlayerLogic.CanJoinTeam(playerTeam, joiningTeam, GetUnknownPlayerAction())) {
                             return HookResult.Stop;
                         }
                     }
