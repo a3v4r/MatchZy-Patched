@@ -24,16 +24,19 @@ namespace MatchZy
 
         // Team numbers as in CS2: 0 none, 1 spectator, 2 terrorist, 3 counter-terrorist.
         // matchTeam: the player's team in the loaded match (0 when the player is not in it). An unknown player kept on the server
-        // belongs on spectator.
-        public static int AllowedTeam(int matchTeam, UnknownPlayerAction action)
+        // belongs on spectator. keepInSpectator: a player of a team (2 or 3) who waits in spectator, because the side already
+        // has players_per_team players or because a configured coach cannot coach (wingman).
+        public static int AllowedTeam(int matchTeam, UnknownPlayerAction action, bool keepInSpectator = false)
         {
-            return matchTeam == 0 && action == UnknownPlayerAction.Spectator ? 1 : matchTeam;
+            if (matchTeam == 0 && action == UnknownPlayerAction.Spectator) return 1;
+            if (keepInSpectator && (matchTeam == 2 || matchTeam == 3)) return 1;
+            return matchTeam;
         }
 
         // Whether a jointeam command is let through: only to the team the player belongs on.
-        public static bool CanJoinTeam(int matchTeam, int joiningTeam, UnknownPlayerAction action)
+        public static bool CanJoinTeam(int matchTeam, int joiningTeam, UnknownPlayerAction action, bool keepInSpectator = false)
         {
-            return joiningTeam == AllowedTeam(matchTeam, action);
+            return joiningTeam == AllowedTeam(matchTeam, action, keepInSpectator);
         }
     }
 }

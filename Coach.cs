@@ -61,17 +61,59 @@ public partial class MatchZy
         {
             return;
         }
+        // A coach from the match config coaches their own team, whatever side was asked for.
+        matchZyCoachTeam = GetConfiguredCoachTeam(player!) ?? matchZyCoachTeam;
 
         // if (matchZyCoachTeam.coach != null) {
         //     ReplyToUserCommand(player, "Coach slot for this team has been already taken!");
         //     return;
         // }
 
-        matchZyCoachTeam.coach.Add(player!);
-        player!.Clan = $"[{matchZyCoachTeam.teamName} COACH]";
-        if (player.InGameMoneyServices != null) player.InGameMoneyServices.Account = 0;
+        MakeCoach(player!, matchZyCoachTeam);
         ReplyToUserCommand(player, $"You are now coaching {matchZyCoachTeam.teamName}! Use .uncoach to stop coaching");
-        PrintToAllChat($"{ChatColors.Green}{player.PlayerName}{ChatColors.Default} is now coaching {ChatColors.Green}{matchZyCoachTeam.teamName}{ChatColors.Default}!");
+        PrintToAllChat($"{ChatColors.Green}{player!.PlayerName}{ChatColors.Default} is now coaching {ChatColors.Green}{matchZyCoachTeam.teamName}{ChatColors.Default}!");
+    }
+
+    private void MakeCoach(CCSPlayerController player, Team team)
+    {
+        matchzyTeam1.coach.Remove(player);
+        matchzyTeam2.coach.Remove(player);
+        team.coach.Add(player);
+        player.Clan = $"[{team.teamName} COACH]";
+        if (player.InGameMoneyServices != null) player.InGameMoneyServices.Account = 0;
+    }
+
+    // The match team whose "coaches" (match config) list the player, or null.
+    public Team? GetConfiguredCoachTeam(CCSPlayerController player)
+    {
+        string steamId = player.SteamID.ToString();
+        if (MatchConfigJson.IsInRoster(matchzyTeam1.teamCoaches, steamId)) return matchzyTeam1;
+        if (MatchConfigJson.IsInRoster(matchzyTeam2.teamCoaches, steamId)) return matchzyTeam2;
+        return null;
+    }
+
+    // Makes a configured coach a coach, unless already one. Returns false when coaching is not possible (wingman).
+    private bool MakeConfiguredCoach(CCSPlayerController player, Team team)
+    {
+        if (isPractice || IsWingmanMode()) return false;
+        if (team.coach.Contains(player)) return true;
+        MakeCoach(player, team);
+        Log($"[MakeConfiguredCoach] {player.PlayerName} ({player.SteamID}) is a coach of {team.teamName} in the match config");
+        PrintToAllChat(Localizer["matchzy.coach.configured", player.PlayerName, team.teamName]);
+        return true;
+    }
+
+    // Configured coaches already on the server coach again, e.g. after a round restore replaced the teams.
+    private void ApplyConfiguredCoaches()
+    {
+        foreach (var player in Utilities.GetPlayers())
+        {
+            if (!player.IsValid || player.IsBot || player.IsHLTV || player.Connected != PlayerConnectedState.Connected) continue;
+            Team? team = GetConfiguredCoachTeam(player);
+            // One who has not picked a team yet is placed when they pick one.
+            if (team == null || team.coach.Contains(player) || player.Team == CsTeam.None) continue;
+            SwitchPlayerTeam(player, GetPlacementTeam(player, false));
+        }
     }
 
     public void HandleCoaches()

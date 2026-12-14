@@ -54,6 +54,27 @@ public class UnknownPlayerLogicTests
         Assert.False(UnknownPlayerLogic.CanJoinTeam(Spectator, Terrorist, action));
     }
 
+    [Theory]
+    [InlineData(UnknownPlayerAction.Spectator)]
+    [InlineData(UnknownPlayerAction.Kick)]
+    public void PlayerKeptInSpectatorMayOnlyJoinSpectator(UnknownPlayerAction action)
+    {
+        // The side already has players_per_team players: a substitute waits in spectator.
+        Assert.Equal(Spectator, UnknownPlayerLogic.AllowedTeam(CounterTerrorist, action, keepInSpectator: true));
+        Assert.True(UnknownPlayerLogic.CanJoinTeam(Terrorist, Spectator, action, keepInSpectator: true));
+        Assert.False(UnknownPlayerLogic.CanJoinTeam(Terrorist, Terrorist, action, keepInSpectator: true));
+        Assert.False(UnknownPlayerLogic.CanJoinTeam(Terrorist, CounterTerrorist, action, keepInSpectator: true));
+        Assert.False(UnknownPlayerLogic.CanJoinTeam(Terrorist, None, action, keepInSpectator: true));
+    }
+
+    [Fact]
+    public void KeepInSpectatorOnlyAffectsTeamPlayers()
+    {
+        Assert.Equal(Spectator, UnknownPlayerLogic.AllowedTeam(Spectator, UnknownPlayerAction.Spectator, keepInSpectator: true));
+        Assert.Equal(Spectator, UnknownPlayerLogic.AllowedTeam(None, UnknownPlayerAction.Spectator, keepInSpectator: true));
+        Assert.Equal(None, UnknownPlayerLogic.AllowedTeam(None, UnknownPlayerAction.Kick, keepInSpectator: true));
+    }
+
     [Fact]
     public void DefaultConfigKeepsUnknownPlayersAsSpectators()
     {

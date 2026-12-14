@@ -211,6 +211,10 @@ namespace MatchZy
                         {
                             return $"{field} should have 'players' as an object of SteamID64s and names, or an array of SteamID64s!";
                         }
+                        if ((field != "spectators") && !MatchConfigJson.IsValidOptionalRoster(jsonData[field]!["coaches"]))
+                        {
+                            return $"{field} 'coaches' should be an object of SteamID64s and names, or an array of SteamID64s!";
+                        }
                         if (field == "spectators" && jsonData[field]!["players"] != null && !MatchConfigJson.IsValidRoster(jsonData[field]!["players"]))
                         {
                             return $"{field} 'players' should be an object of SteamID64s and names, or an array of SteamID64s!";
@@ -318,6 +322,8 @@ namespace MatchZy
             matchzyTeam2.teamName = RemoveSpecialCharacters(team2["name"]!.ToString());
             matchzyTeam1.teamPlayers = MatchConfigJson.NormalizeRoster(team1["players"]);
             matchzyTeam2.teamPlayers = MatchConfigJson.NormalizeRoster(team2["players"]);
+            matchzyTeam1.teamCoaches = MatchConfigJson.NormalizeRoster(team1["coaches"]);
+            matchzyTeam2.teamCoaches = MatchConfigJson.NormalizeRoster(team2["coaches"]);
 
             // The previous match's veto must not decide who starts or picks sides in this one.
             lastVetoTeam = CsTeam.None;
@@ -487,12 +493,14 @@ namespace MatchZy
         private void PlacePlayersOnMatchTeams()
         {
             if (IsTeamWhitelistEmpty()) return;
+            List<CCSPlayerController> players = new();
             foreach (var player in playerData.Values)
             {
                 if (!player.IsValid || player.IsBot || player.IsHLTV || player.Connected != PlayerConnectedState.Connected) continue;
                 if (player.Team == CsTeam.None) continue;
-                SwitchPlayerTeam(player, GetPlayerTeam(player));
+                players.Add(player);
             }
+            PlaceOnMatchTeams(players);
         }
 
         public void SetMapSides() {
@@ -664,25 +672,15 @@ namespace MatchZy
             var steamId = player.SteamID;
             try
             {
-                if (matchzyTeam1.teamPlayers != null && matchzyTeam1.teamPlayers[steamId.ToString()] != null)
+                // A configured coach belongs on their team's side too (as a coach), also when listed in "players".
+                Team? matchTeam = GetConfiguredCoachTeam(player) ?? GetRosterTeam(player);
+                if (matchTeam != null)
                 {
-                    if (teamSides[matchzyTeam1] == "CT")
+                    if (teamSides[matchTeam] == "CT")
                     {
                         playerTeam = CsTeam.CounterTerrorist;
                     }
-                    else if (teamSides[matchzyTeam1] == "TERRORIST")
-                    {
-                        playerTeam = CsTeam.Terrorist;
-                    }
-
-                }
-                else if (matchzyTeam2.teamPlayers != null && matchzyTeam2.teamPlayers[steamId.ToString()] != null)
-                {
-                    if (teamSides[matchzyTeam2] == "CT")
-                    {
-                        playerTeam = CsTeam.CounterTerrorist;
-                    }
-                    else if (teamSides[matchzyTeam2] == "TERRORIST")
+                    else if (teamSides[matchTeam] == "TERRORIST")
                     {
                         playerTeam = CsTeam.Terrorist;
                     }
@@ -697,6 +695,87 @@ namespace MatchZy
                 Log($"[GetPlayerTeam - FATAL] Exception occurred: {ex.Message}");
             }
             return playerTeam;
+        }
+
+        // The match team whose "players" list the player, or null.
+        private Team? GetRosterTeam(CCSPlayerController player)
+        {
+            string steamId = player.SteamID.ToString();
+            if (MatchConfigJson.IsInRoster(matchzyTeam1.teamPlayers, steamId)) return matchzyTeam1;
+            if (MatchConfigJson.IsInRoster(matchzyTeam2.teamPlayers, steamId)) return matchzyTeam2;
+            return null;
+        }
+
+        // Whether the player's side already has players_per_team players of their team (the player not counted).
+        private bool IsSideFullFor(CCSPlayerController player, CsTeam side)
+        {
+            Team? team = GetRosterTeam(player);
+            if (team == null || (side != CsTeam.CounterTerrorist && side != CsTeam.Terrorist)) return false;
+            var others = Utilities.GetPlayers()
+                .Where(p => p.IsValid && !p.IsHLTV && p.Connected == PlayerConnectedState.Connected && p.Slot != player.Slot)
+                .Select(p => new SidePlayer(
+                    (int)p.Team,
+                    p.IsBot,
+                    IsCoach(p) || GetConfiguredCoachTeam(p) != null,
+                    !p.IsBot && GetRosterTeam(p) == team));
+            return TeamLimitLogic.IsSideFull(TeamLimitLogic.CountPlayersOnSide(others, (int)side), matchConfig.PlayersPerTeam);
+        }
+
+        // Whether a player whose match team is on side waits in spectator: a roster player while the side is full, or a
+        // configured coach where coaching is not possible (wingman). Coaches never take a player slot.
+        private bool IsKeptInSpectator(CCSPlayerController player, CsTeam side)
+        {
+            if (side != CsTeam.CounterTerrorist && side != CsTeam.Terrorist) return false;
+            if (GetConfiguredCoachTeam(player) != null) return isPractice || IsWingmanMode();
+            if (IsCoach(player)) return false;
+            return IsSideFullFor(player, side);
+        }
+
+        private void NotifySideFull(CCSPlayerController player)
+        {
+            Team? team = GetRosterTeam(player);
+            if (team == null || GetConfiguredCoachTeam(player) != null) return;
+            Log($"[NotifySideFull] {player.PlayerName} ({player.SteamID}) waits in spectator: {team.teamName} already has {matchConfig.PlayersPerTeam} players");
+            ReplyToUserCommand(player, Localizer["matchzy.team.full", team.teamName, matchConfig.PlayersPerTeam]);
+        }
+
+        // The team a player is put on in a loaded match with rosters (GetPlayerTeam), except that a configured coach is made
+        // coach, and a roster player beyond players_per_team on the side waits in spectator (notify: tell the player why).
+        private CsTeam GetPlacementTeam(CCSPlayerController player, bool notify)
+        {
+            CsTeam team = GetPlayerTeam(player);
+            if (team != CsTeam.CounterTerrorist && team != CsTeam.Terrorist) return team;
+            Team? coachTeam = GetConfiguredCoachTeam(player);
+            if (coachTeam != null) return MakeConfiguredCoach(player, coachTeam) ? team : CsTeam.Spectator;
+            if (!IsKeptInSpectator(player, team)) return team;
+            if (notify) NotifySideFull(player);
+            return CsTeam.Spectator;
+        }
+
+        // Puts many players on their match teams at once. The moves happen on the next frame, so the side counts are not
+        // updated yet: roster slots are handed out here, players already on their side first.
+        private void PlaceOnMatchTeams(List<CCSPlayerController> players)
+        {
+            var rosterPlayers = players.Where(p => GetRosterTeam(p) != null && GetConfiguredCoachTeam(p) == null && !IsCoach(p)).ToList();
+            bool[] hasSlot = TeamLimitLogic.AssignSlots(
+                rosterPlayers.Select(p => (GetRosterTeam(p) == matchzyTeam1 ? 1 : 2, p.Team == GetPlayerTeam(p))).ToList(),
+                matchConfig.PlayersPerTeam);
+            for (int i = 0; i < rosterPlayers.Count; i++)
+            {
+                if (hasSlot[i])
+                {
+                    SwitchPlayerTeam(rosterPlayers[i], GetPlayerTeam(rosterPlayers[i]));
+                }
+                else
+                {
+                    NotifySideFull(rosterPlayers[i]);
+                    SwitchPlayerTeam(rosterPlayers[i], CsTeam.Spectator);
+                }
+            }
+            foreach (var player in players.Except(rosterPlayers))
+            {
+                SwitchPlayerTeam(player, GetPlacementTeam(player, false));
+            }
         }
 
         // winner: null for a tie, or when cancelled (the series was ended by an admin without a winner; stored with an empty winner).

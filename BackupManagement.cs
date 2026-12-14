@@ -335,7 +335,7 @@ namespace MatchZy
                     matchConfig = Newtonsoft.Json.JsonConvert.DeserializeObject<MatchConfig>(matchConfigValue)!;
                     SetupRoundBackupFile();
                 }
-                // Coaches are not stored in the backup; keep the current ones.
+                // The coaches on the server are not stored in the backup (the config's coaches are, with the team); keep the current ones.
                 var team1Coaches = matchzyTeam1.coach;
                 var team2Coaches = matchzyTeam2.coach;
                 if (backupData.TryGetValue("team1", out var team1config))
@@ -374,6 +374,9 @@ namespace MatchZy
                 }
                 backupData.TryGetValue("map_name", out var map_name);
                 bool gameModeReloadRequired = BackupLogic.IsGameModeReloadRequired(isMatchSetup, matchConfig.Wingman, GetGameMode(), GetGameType());
+                // E.g. after a server restart, a configured coach who already picked a side is not a coach yet. After a game mode
+                // reload they are placed when they join a team again.
+                if (isMatchSetup && !gameModeReloadRequired) ApplyConfiguredCoaches();
                 string? mapToLoad = BackupLogic.GetRestoreMapToLoad(map_name, Server.MapName, gameModeReloadRequired);
                 if (mapToLoad != null)
                 {

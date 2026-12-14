@@ -76,6 +76,8 @@ Other optional fields (Get5 compatible):
 - `"veto_first"`: `team1` (default), `team2` or `random`: the team that starts the default veto. When `veto_mode` is given, it is used exactly as written.
 - `"side_type"`: `standard` (default), `always_knife`, `never_knife` or `random`: how sides are chosen for maps without an entry in `map_sides`.
 - `"players"` can also be an array of SteamID64s, e.g. `"players": ["76561198264582285", "76561197960265728"]`.
+- `"coaches"` in `team1` / `team2`, in the same format as `"players"`: these players are made coaches of the team when they join (also after a reconnect or a round restore) and never take a player slot. A SteamID64 in both `players` and `coaches` is a coach. Not available in wingman (configured coaches stay in spectators).
+- `"players_per_team"` (default 5) also limits the side: a roster player beyond it (e.g. a substitute) stays in spectators until a slot frees up. Coaches are not counted.
 - `true`/`false` fields also accept `1`/`0`.
 
 Entries in `"cvars"` must be a real convar (like `mp_friendlyfire`) or a MatchZy/Get5 setting (like `matchzy_remote_log_url`), and the value cannot contain `"`, `;` or line breaks. Console commands (e.g. `quit`, `exec`), MatchZy/Get5 commands that perform an action (such as `matchzy_loadmatch_url` or `get5_endmatch`), `rcon_password` and `matchzy_everyone_is_admin` are ignored and logged. `matchzy_demo_path` and `matchzy_demo_name_format` must be relative paths without `..`.
@@ -83,7 +85,6 @@ Entries in `"cvars"` must be a real convar (like `mp_friendlyfire`) or a MatchZy
 
 ## Current Limitations?
 
-1. Coaches cannot be added directly via this match configuration, hence to add a coach, add them to `"players"` key of the team and then use `.coach <teamside>` command in the server to start coaching.
-2. Only Steam64id is supported currently.
+1. Only Steam64id is supported currently.
 
 These limitations will be resolved ASAP in the next updates! :D 

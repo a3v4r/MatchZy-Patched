@@ -162,5 +162,8 @@
   "matchzy.pause.unpausedby": "{green}{0}{default} retomou a partida.",
   "matchzy.pause.techhinttime": "Pausa técnica de {0} ({1}){2}. Tempo restante até qualquer um poder retomar: {3}",
   "matchzy.pause.techhintawaiting": "Pausa técnica de {0} ({1}){2}. À espera de retomar.",
-  "matchzy.unknownplayer.spectator": "{green}{0}{default} não está nas equipas da partida e foi movido para espectadores."
+  "matchzy.unknownplayer.spectator": "{green}{0}{default} não está nas equipas da partida e foi movido para espectadores.",
+  "matchzy.team.full": "{green}{0}{default} already has {1} players on its side. You stay in spectators: join the team when a slot frees up.",
+  "matchzy.coach.configured": "{green}{0}{default} is coaching {green}{1}{default} (coach in the match config).",
+  "matchzy.coach.cannotuncoach": "You are a coach of {green}{0}{default} in the match config and cannot stop coaching."
 }

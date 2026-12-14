@@ -162,5 +162,8 @@
   "matchzy.pause.unpausedby": "{green}{0}{default} unpaused the match.",
   "matchzy.pause.techhinttime": "{0} ({1}) technical pause{2}. Time remaining before anyone can unpause: {3}",
   "matchzy.pause.techhintawaiting": "{0} ({1}) technical pause{2}. Awaiting unpause.",
-  "matchzy.unknownplayer.spectator": "{green}{0}{default} is not in the match rosters and was moved to spectators."
+  "matchzy.unknownplayer.spectator": "{green}{0}{default} is not in the match rosters and was moved to spectators.",
+  "matchzy.team.full": "{green}{0}{default} already has {1} players on its side. You stay in spectators: join the team when a slot frees up.",
+  "matchzy.coach.configured": "{green}{0}{default} is coaching {green}{1}{default} (coach in the match config).",
+  "matchzy.coach.cannotuncoach": "You are a coach of {green}{0}{default} in the match config and cannot stop coaching."
 }

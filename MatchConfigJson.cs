@@ -41,6 +41,18 @@ namespace MatchZy
             return false;
         }
 
+        // An optional roster (such as a team's "coaches"): missing, null, or a valid roster.
+        public static bool IsValidOptionalRoster(JToken? token)
+        {
+            return token == null || token.Type == JTokenType.Null || IsValidRoster(token);
+        }
+
+        // Whether a normalized roster (object form) lists the SteamID64.
+        public static bool IsInRoster(JToken? roster, string steamId)
+        {
+            return roster is JObject obj && obj[steamId] != null;
+        }
+
         // Converts an array roster to the object form used by the rest of the plugin (names are left empty, so they are not forced).
         public static JObject NormalizeRoster(JToken? token)
         {

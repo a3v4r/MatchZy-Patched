@@ -453,12 +453,14 @@ namespace MatchZy
         public void SwapPlayersToTeams()
         {
             if (IsTeamWhitelistEmpty()) return;
+            List<CCSPlayerController> players = new();
             foreach (var key in playerData.Keys)
             {
                 if (!playerData[key].IsValid || playerData[key].IsBot) continue;
                 // Handles players who are not on T/CT in the match (SwitchTeam only accepts T/CT).
-                SwitchPlayerTeam(playerData[key], GetPlayerTeam(playerData[key]));
+                players.Add(playerData[key]);
             }
+            PlaceOnMatchTeams(players);
         }
 
         public string GetCurrentMapSelectionOption()

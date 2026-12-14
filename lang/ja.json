@@ -162,5 +162,8 @@
   "matchzy.pause.unpausedby": "{green}{0}{default} が試合を再開しました。",
   "matchzy.pause.techhinttime": "{0} ({1}) のテクニカルポーズ{2}。誰でも再開できるまで残り: {3}",
   "matchzy.pause.techhintawaiting": "{0} ({1}) のテクニカルポーズ{2}。再開待ちです。",
-  "matchzy.unknownplayer.spectator": "{green}{0}{default} は試合のロースターにいないため、観戦者に移動しました。"
+  "matchzy.unknownplayer.spectator": "{green}{0}{default} は試合のロースターにいないため、観戦者に移動しました。",
+  "matchzy.team.full": "{green}{0}{default} already has {1} players on its side. You stay in spectators: join the team when a slot frees up.",
+  "matchzy.coach.configured": "{green}{0}{default} is coaching {green}{1}{default} (coach in the match config).",
+  "matchzy.coach.cannotuncoach": "You are a coach of {green}{0}{default} in the match config and cannot stop coaching."
 }

@@ -25,6 +25,10 @@ namespace MatchZy
         [JsonPropertyName("teamplayers")]
         public JToken? teamPlayers;
 
+        // Coaches from the match config ("coaches"): made coach when they join. Saved in round backups with the team.
+        [JsonPropertyName("teamcoaches")]
+        public JToken? teamCoaches;
+
         [JsonIgnore, Newtonsoft.Json.JsonIgnore]
         public HashSet<CCSPlayerController> coach = [];
 
@@ -48,6 +52,11 @@ namespace MatchZy
                 ReplyToUserCommand(player, "Uncoach command can only be used in match mode!");
                 return;
             }
+            Team? configuredTeam = GetConfiguredCoachTeam(player);
+            if (configuredTeam != null && configuredTeam.coach.Contains(player)) {
+                ReplyToUserCommand(player, Localizer["matchzy.coach.cannotuncoach", configuredTeam.teamName]);
+                return;
+            }
 
             if (matchzyTeam1.coach.Contains(player)) {
                 player.Clan = "";
@@ -67,6 +76,12 @@ namespace MatchZy
             if (player.InGameMoneyServices != null) player.InGameMoneyServices.Account = 0;
 
             ReplyToUserCommand(player, "You are now not coaching any team!");
+
+            // Back to being a player: one more than players_per_team waits in spectator.
+            if ((isMatchSetup || isVeto) && !IsTeamWhitelistEmpty())
+            {
+                SwitchPlayerTeam(player, GetPlacementTeam(player, true));
+            }
         }
 
         [ConsoleCommand("matchzy_addplayer", "Adds player to the provided team")]
@@ -121,7 +136,7 @@ namespace MatchZy
                 CCSPlayerController? addedPlayer = Utilities.GetPlayerFromSteamId(addedSteamId);
                 if (addedPlayer != null && addedPlayer.IsValid && !addedPlayer.IsBot && !addedPlayer.IsHLTV && addedPlayer.Connected == PlayerConnectedState.Connected)
                 {
-                    SwitchPlayerTeam(addedPlayer, GetPlayerTeam(addedPlayer));
+                    SwitchPlayerTeam(addedPlayer, GetPlacementTeam(addedPlayer, true));
                 }
             }
         }

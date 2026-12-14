@@ -297,7 +297,11 @@ namespace MatchZy
                     return HookResult.Continue;
                 }
 
-                CsTeam playerTeam = GetPlayerTeam(player);
+                if (@event.Disconnect) return HookResult.Continue;
+
+                // Told why only when trying to join a side, not again when moved back to spectator.
+                bool joinedSide = @event.Team == (int)CsTeam.CounterTerrorist || @event.Team == (int)CsTeam.Terrorist;
+                CsTeam playerTeam = GetPlacementTeam(player, joinedSide);
 
                 SwitchPlayerTeam(player, playerTeam);
 
@@ -308,8 +312,15 @@ namespace MatchZy
             {
                 if ((isMatchSetup || isVeto) && !IsTeamWhitelistEmpty() && player != null && player.IsValid) {
                     if (int.TryParse(info.ArgByIndex(1), out int joiningTeam)) {
-                        int playerTeam = (int)GetPlayerTeam(player);
-                        if (!UnknownPlayerLogic.CanJoinTeam(playerTeam, joiningTeam, GetUnknownPlayerAction())) {
+                        CsTeam playerTeam = GetPlayerTeam(player);
+                        bool keepInSpectator = IsKeptInSpectator(player, playerTeam);
+                        if (!UnknownPlayerLogic.CanJoinTeam((int)playerTeam, joiningTeam, GetUnknownPlayerAction(), keepInSpectator)) {
+                            if (keepInSpectator && joiningTeam == (int)playerTeam)
+                            {
+                                NotifySideFull(player);
+                                // Not left without a team (team select screen) while waiting for a slot.
+                                if (player.Team == CsTeam.None) SwitchPlayerTeam(player, CsTeam.Spectator);
+                            }
                             return HookResult.Stop;
                         }
                     }

@@ -64,6 +64,33 @@ public class MatchConfigJsonTests
     public void MissingRosterBecomesEmpty() => Assert.Empty(MatchConfigJson.NormalizeRoster(null));
 
     [Theory]
+    [InlineData("{\"76561198000000001\": \"coach\"}", true)]
+    [InlineData("[\"76561198000000001\", 76561198000000002]", true)]
+    [InlineData("[]", true)]
+    [InlineData("null", true)]
+    [InlineData("\"76561198000000001\"", false)]
+    [InlineData("[{\"id\": 1}]", false)]
+    public void ValidatesOptionalRosters(string json, bool expected) => Assert.Equal(expected, MatchConfigJson.IsValidOptionalRoster(JToken.Parse(json)));
+
+    [Fact]
+    public void MissingOptionalRosterIsValid() => Assert.True(MatchConfigJson.IsValidOptionalRoster(null));
+
+    [Fact]
+    public void NullCoachesBecomeEmpty() => Assert.Empty(MatchConfigJson.NormalizeRoster(JValue.CreateNull()));
+
+    [Fact]
+    public void FindsSteamIdInNormalizedRoster()
+    {
+        JObject coaches = MatchConfigJson.NormalizeRoster(JToken.Parse("[\"76561198000000001\", 76561198000000002]"));
+        Assert.True(MatchConfigJson.IsInRoster(coaches, "76561198000000001"));
+        Assert.True(MatchConfigJson.IsInRoster(coaches, "76561198000000002"));
+        Assert.False(MatchConfigJson.IsInRoster(coaches, "76561198000000003"));
+        Assert.True(MatchConfigJson.IsInRoster(JObject.Parse("{\"76561198000000001\": \"\"}"), "76561198000000001"));
+        Assert.False(MatchConfigJson.IsInRoster(null, "76561198000000001"));
+        Assert.False(MatchConfigJson.IsInRoster(new JObject(), "76561198000000001"));
+    }
+
+    [Theory]
     [InlineData(null, "team1")]
     [InlineData("team1", "team1")]
     [InlineData("team2", "team2")]
