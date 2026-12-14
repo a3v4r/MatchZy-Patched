@@ -372,16 +372,21 @@ namespace MatchZy
                         // SwapSidesInTeamData(false);
                     }
                 }
-                if (backupData.TryGetValue("map_name", out var map_name))
+                backupData.TryGetValue("map_name", out var map_name);
+                bool gameModeReloadRequired = BackupLogic.IsGameModeReloadRequired(isMatchSetup, matchConfig.Wingman, GetGameMode(), GetGameType());
+                string? mapToLoad = BackupLogic.GetRestoreMapToLoad(map_name, Server.MapName, gameModeReloadRequired);
+                if (mapToLoad != null)
                 {
-                    if (map_name != Server.MapName)
+                    if (gameModeReloadRequired)
                     {
-                        ChangeMap(map_name, 0);
-                        isRoundRestorePending = true;
-                        pendingRestoreFileName = fileName;
-                        // Returning from here, backup will be restored again once the map is changed.
-                        return true;
+                        Log($"[RestoreRoundBackup] game_mode {GetGameMode()} / game_type {GetGameType()} does not match the match (wingman: {matchConfig.Wingman}), reloading {mapToLoad}");
+                        SetCorrectGameMode();
                     }
+                    ChangeMap(mapToLoad, 0);
+                    isRoundRestorePending = true;
+                    pendingRestoreFileName = fileName;
+                    // Returning from here, backup will be restored again once the map is changed.
+                    return true;
                 }
 
                 // This is done after checking map_name so that we load the correct map first

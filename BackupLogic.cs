@@ -50,6 +50,21 @@ namespace MatchZy
             return int.TryParse(value, out int count) && count > 0 ? count : 0;
         }
 
+        // A loaded match restored on a server in the other game mode (e.g. a wingman match after a restart with +game_mode 1)
+        // has to reload the map in the match's mode, as LoadMatchFromJSON does; the live cfg is picked by game_mode.
+        // Not for a pug (no match loaded), whose default config is never wingman.
+        public static bool IsGameModeReloadRequired(bool matchLoaded, bool wingman, int gameMode, int gameType)
+        {
+            return matchLoaded && (gameMode != (wingman ? 2 : 1) || gameType != 0);
+        }
+
+        // The map to load before the round is restored, or null to restore on the current map.
+        public static string? GetRestoreMapToLoad(string? backupMap, string currentMap, bool gameModeReloadRequired)
+        {
+            if (backupMap != null && backupMap != currentMap) return backupMap;
+            return gameModeReloadRequired ? backupMap ?? currentMap : null;
+        }
+
         // A restore queued while a started match was in CS2 warmup can only run from HandleMatchStart, which a started match
         // never reaches again, so once the warmup ends (e.g. mp_warmup_end) it is stale. Not live (loadbackup after a server
         // restart) the queue waits for the ready-up and must stay.

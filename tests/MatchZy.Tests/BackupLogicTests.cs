@@ -55,6 +55,27 @@ public class BackupLogicTests
     public void DropQueuedRestoreOnWarmupEnd(bool live, bool started, bool pending, bool expected) =>
         Assert.Equal(expected, BackupLogic.ShouldDropQueuedRestoreOnWarmupEnd(live, started, pending));
 
+    [Theory]
+    [InlineData(true, true, 1, 0, true)]    // wingman match after a restart with +game_mode 1
+    [InlineData(true, true, 2, 0, false)]
+    [InlineData(true, false, 1, 0, false)]  // 5v5 match in 5v5 mode
+    [InlineData(true, false, 2, 0, true)]
+    [InlineData(true, false, 1, 1, true)]   // wrong game_type
+    [InlineData(false, false, 2, 0, false)] // wingman pug, no match loaded
+    [InlineData(false, true, 1, 0, false)]
+    public void GameModeReloadRequired(bool loaded, bool wingman, int mode, int type, bool expected) =>
+        Assert.Equal(expected, BackupLogic.IsGameModeReloadRequired(loaded, wingman, mode, type));
+
+    [Theory]
+    [InlineData("de_nuke", "de_inferno", false, "de_nuke")]
+    [InlineData("de_nuke", "de_inferno", true, "de_nuke")]
+    [InlineData("de_inferno", "de_inferno", false, null)]   // 5v5 on the same map: restored without a reload
+    [InlineData("de_inferno", "de_inferno", true, "de_inferno")]
+    [InlineData(null, "de_inferno", false, null)]
+    [InlineData(null, "de_inferno", true, "de_inferno")]
+    public void RestoreMapToLoad(string? backupMap, string currentMap, bool reload, string? expected) =>
+        Assert.Equal(expected, BackupLogic.GetRestoreMapToLoad(backupMap, currentMap, reload));
+
     [Fact]
     public void CutOffCopyOfRealFileIsIncomplete()
     {
