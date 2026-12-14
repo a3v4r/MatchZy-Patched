@@ -30,6 +30,7 @@ namespace MatchZy
             "matchzy_time_to_start", "get5_time_to_start", "matchzy_time_to_start_veto", "get5_time_to_start_veto",
             "matchzy_ready_mode", "matchzy_join_start_delay",
             "matchzy_max_tech_pauses", "get5_max_tech_pauses", "matchzy_tech_pause_time", "get5_tech_pause_time", "get5_allow_technical_pause",
+            "matchzy_side_selection_timeout", "get5_time_to_make_knife_decision",
         };
 
         // Never settable from a match config, even though they are real convars / MatchZy settings.

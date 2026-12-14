@@ -29,6 +29,8 @@ public class MatchCvarTests
     [InlineData("matchzy_demo_path", "MatchZy/")]
     [InlineData("matchzy_demo_path", "")]
     [InlineData("matchzy_demo_name_format", "{TIME}_{MATCH_ID}_{MAP}")]
+    [InlineData("matchzy_side_selection_timeout", "60")]
+    [InlineData("get5_time_to_make_knife_decision", "60")]
     [InlineData("MP_FRIENDLYFIRE", "1")]
     public void AllowsSettings(string name, string value) => Assert.True(Allowed(name, value));
 
