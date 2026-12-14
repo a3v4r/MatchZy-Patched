@@ -353,6 +353,11 @@ namespace MatchZy
             PrintToAllChat(Localizer["matchzy.knife.sidedecisionpending", knifeWinnerName]);
             // Server.PrintToChatAll($"{chatPrefix} {ChatColors.Green}{knifeWinnerName}{ChatColors.Default} Won the knife. Waiting for them to type {ChatColors.Green}.stay{ChatColors.Default} or {ChatColors.Green}.switch{ChatColors.Default}");
             sideSelectionMessageTimer ??= AddTimer(chatTimerDelay, SendSideSelectionMessage, TimerFlags.REPEAT);
+            sideSelectionSecondsUsed = 0;
+            if (sideSelectionTimeout > 0)
+            {
+                PrintToAllChat(Localizer["matchzy.knife.decisiontimeleft", knifeWinnerName, ReadyTimeLogic.FormatTime(sideSelectionTimeout)]);
+            }
         }
 
         private void SetLiveFlags()

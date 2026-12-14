@@ -140,6 +140,8 @@ namespace MatchZy
 
             // Ready-up time limit (get5_time_to_start), checked every second like Get5's Timer_CheckReady. Not tied to a map.
             AddTimer(1.0f, CheckReadyTime, TimerFlags.REPEAT);
+            // Time limit of the side decision after the knife round (get5_time_to_make_knife_decision).
+            AddTimer(1.0f, CheckSideSelectionTime, TimerFlags.REPEAT);
 
             // This sets default config ConVars. Next frame: on a cold server start the command buffer can run during Load,
             // before the [ConsoleCommand] settings (chat prefix, tech pauses, ...) are registered, and they were ignored.
@@ -187,6 +189,7 @@ namespace MatchZy
                 { ".forcestart", OnStartCommand },
                 { ".skipveto", OnSkipVetoCommand },
                 { ".sv", OnSkipVetoCommand },
+                { ".skipknife", OnSkipKnifeCommand },
                 { ".restart", OnRestartMatchCommand },
                 { ".rr", OnRestartMatchCommand },
                 { ".endmatch", OnEndMatchCommand },
@@ -619,6 +622,10 @@ namespace MatchZy
                 if (commandName == ".addreadytime")
                 {
                     HandleAddReadyTimeCommand(player, messageCommandArg);
+                }
+                if (commandName == ".sidedecision")
+                {
+                    HandleSideDecisionCommand(player, messageCommandArg);
                 }
 
                 return HookResult.Continue;

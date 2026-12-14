@@ -155,5 +155,14 @@
     "matchzy.team.full": "У {green}{0}{default} на стороне уже максимум игроков ({1}). Вы остаётесь в наблюдателях: зайдите за команду, когда освободится место.",
     "matchzy.coach.configured": "{green}{0}{default} - тренер {green}{1}{default} (указан в конфиге матча).",
     "matchzy.coach.cannotuncoach": "Вы тренер {green}{0}{default} по конфигу матча и не можете перестать тренировать.",
-    "matchzy.coach.wingman": "Вы тренер {green}{0}{default} по конфигу матча: в wingman тренеров нет, вы остаётесь в наблюдателях."
+    "matchzy.coach.wingman": "Вы тренер {green}{0}{default} по конфигу матча: в wingman тренеров нет, вы остаётесь в наблюдателях.",
+    "matchzy.knife.admindecidedtostay": "Решение администратора: {green}{0}{default} остаётся на своей стороне.",
+    "matchzy.knife.admindecidedtoswitch": "Решение администратора: {green}{0}{default} меняет сторону.",
+    "matchzy.knife.adminskippedknife": "Администратор пропустил ножевой раунд. Матч начинается с текущими сторонами.",
+    "matchzy.knife.nosidedecision": "Выбор стороны после ножевого раунда сейчас не ожидается.",
+    "matchzy.knife.knifestillrunning": "Ножевой раунд ещё идёт: дождитесь его конца или пропустите его командой matchzy_skip_knife (.skipknife).",
+    "matchzy.knife.noknife": "Ножевой раунд сейчас не идёт.",
+    "matchzy.knife.knifeover": "Ножевой раунд уже закончился. Выберите сторону командой matchzy_side_decision <stay|switch|ct|t> (.sidedecision).",
+    "matchzy.knife.decisiontimeleft": "У {green}{0}{default} есть {green}{1}{default}, чтобы ввести {green}.stay{default} или {green}.switch{default}, иначе команда останется на своей стороне.",
+    "matchzy.knife.decisiontimedout": "{green}{0}{default} не выбрала сторону вовремя и остаётся на своей стороне."
 }

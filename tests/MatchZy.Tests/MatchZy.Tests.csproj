@@ -33,6 +33,7 @@
     <Compile Include="..\..\UnknownPlayerLogic.cs" Link="Plugin\UnknownPlayerLogic.cs" />
     <Compile Include="..\..\TeamLimitLogic.cs" Link="Plugin\TeamLimitLogic.cs" />
     <Compile Include="..\..\MatchTimerLogic.cs" Link="Plugin\MatchTimerLogic.cs" />
+    <Compile Include="..\..\KnifeDecisionLogic.cs" Link="Plugin\KnifeDecisionLogic.cs" />
   </ItemGroup>
 
 </Project>

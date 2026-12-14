@@ -154,5 +154,14 @@
   "matchzy.team.full": "{green}{0}{default} already has {1} players on its side. You stay in spectators: join the team when a slot frees up.",
   "matchzy.coach.configured": "{green}{0}{default} is coaching {green}{1}{default} (coach in the match config).",
   "matchzy.coach.cannotuncoach": "You are a coach of {green}{0}{default} in the match config and cannot stop coaching.",
-  "matchzy.coach.wingman": "You are a coach of {green}{0}{default} in the match config: coaching is not possible in wingman, you stay in spectators."
+  "matchzy.coach.wingman": "You are a coach of {green}{0}{default} in the match config: coaching is not possible in wingman, you stay in spectators.",
+  "matchzy.knife.admindecidedtostay": "Admin decision: {green}{0}{default} stays on their side.",
+  "matchzy.knife.admindecidedtoswitch": "Admin decision: {green}{0}{default} switches sides.",
+  "matchzy.knife.adminskippedknife": "An admin skipped the knife round. The match goes live with the current sides.",
+  "matchzy.knife.nosidedecision": "No side decision after a knife round is pending.",
+  "matchzy.knife.knifestillrunning": "The knife round is not over yet: wait for it to end or skip it with matchzy_skip_knife (.skipknife).",
+  "matchzy.knife.noknife": "No knife round is running.",
+  "matchzy.knife.knifeover": "The knife round is over. Decide the side with matchzy_side_decision <stay|switch|ct|t> (.sidedecision).",
+  "matchzy.knife.decisiontimeleft": "{green}{0}{default} has {green}{1}{default} to type {green}.stay{default} or {green}.switch{default}, otherwise they stay on their side.",
+  "matchzy.knife.decisiontimedout": "{green}{0}{default} did not choose a side in time and stays on their side."
 }

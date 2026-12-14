@@ -55,6 +55,7 @@ namespace MatchZy
                 ["matchzy_time_to_start_veto"] = Int(() => timeToStartVeto, v => timeToStartVeto = Math.Max(0, v)),
                 ["matchzy_ready_mode"] = Int(() => readyMode, v => readyMode = v == 1 ? 1 : 0),
                 ["matchzy_join_start_delay"] = Int(() => joinStartDelay, v => joinStartDelay = Math.Max(0, v)),
+                ["matchzy_side_selection_timeout"] = Int(() => sideSelectionTimeout, v => sideSelectionTimeout = Math.Max(0, v)),
                 ["matchzy_max_tech_pauses"] = Int(() => maxTechPauses, v => maxTechPauses = Math.Max(0, v)),
                 ["matchzy_tech_pause_time"] = Int(() => techPauseTime, v => techPauseTime = Math.Max(0, v)),
                 ["get5_allow_technical_pause"] = Bool(() => techPauseEnabled.Value, v => techPauseEnabled.Value = v),
@@ -65,6 +66,7 @@ namespace MatchZy
             {
                 settings["get5_" + name] = settings["matchzy_" + name];
             }
+            settings["get5_time_to_make_knife_decision"] = settings["matchzy_side_selection_timeout"];
             pluginSettings = settings;
             return settings;
         }
