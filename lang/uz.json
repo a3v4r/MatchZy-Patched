@@ -139,6 +139,8 @@
   "matchzy.pracc.blind": "{lightblue}{0}{default} {green}{1}{default} soniyaga oqardi",
   "matchzy.restore.queued": "{0} zaxira nusxasi oʻyin boshlanganda tiklanadi (hozir tiklash uchun buyruqni yana bir bor yozing).",
   "matchzy.restore.incomplete": "{0} zaxira nusxasida toʻliq raund maʼlumotlari yoʻq, hech narsa tiklanmadi.",
+  "matchzy.restore.preliveloaded": "Series continues from map {0} ({1}), series score {2} {3}-{4} {5}. The map starts after the ready-up.",
+  "matchzy.restore.preliveinvalid": "Backup {0} cannot be used to continue the series, nothing was loaded.",
   "matchzy.cc.endmatchnomatch": "Yuklangan yoki davom etayotgan oʻyin yoʻq, shuning uchun gʻolib bilan tugatiladigan oʻyin yoʻq. Qayta tiklash uchun .forceend ni jamoasiz ishlating.",
   "matchzy.pm.importnadeinvalid": "Lineup kodi notoʻgʻri: pozitsiya va burchak 6 ta raqamdan iborat boʻlishi kerak.",
   "matchzy.pm.lineupinvalid": "{0} lineupining pozitsiyasi yoki burchagi notoʻgʻri, uni yuklab boʻlmaydi.",

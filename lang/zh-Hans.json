@@ -139,6 +139,8 @@
     "matchzy.pracc.blind": "玩家{lightblue}{0}{default} 被闪光弹致盲 {green}{1}{default}s",
     "matchzy.restore.queued": "备份 {0} 将在比赛正式开始时恢复 (再次执行该命令可立即恢复)。",
     "matchzy.restore.incomplete": "备份 {0} 没有完整的回合数据, 未恢复任何内容。",
+    "matchzy.restore.preliveloaded": "Series continues from map {0} ({1}), series score {2} {3}-{4} {5}. The map starts after the ready-up.",
+    "matchzy.restore.preliveinvalid": "Backup {0} cannot be used to continue the series, nothing was loaded.",
     "matchzy.cc.endmatchnomatch": "当前没有已载入或进行中的比赛, 无法以指定胜者结束比赛。如需重置, 请使用不带队伍参数的 .forceend。",
     "matchzy.pm.importnadeinvalid": "Lineup 代码无效: 位置和角度必须是 6 个数字。",
     "matchzy.pm.lineupinvalid": "Lineup {0} 的位置或角度无效, 无法载入。",

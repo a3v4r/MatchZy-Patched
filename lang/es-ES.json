@@ -139,6 +139,8 @@
   "matchzy.pracc.blind": "{lightblue}{0}{default} ha sido cegado {green}{1}{default}s",
   "matchzy.restore.queued": "La copia de seguridad {0} se restaurará cuando la partida empiece (vuelve a ejecutar el comando para restaurarla ahora).",
   "matchzy.restore.incomplete": "La copia de seguridad {0} no tiene datos completos de la ronda, no se ha restaurado nada.",
+  "matchzy.restore.preliveloaded": "Series continues from map {0} ({1}), series score {2} {3}-{4} {5}. The map starts after the ready-up.",
+  "matchzy.restore.preliveinvalid": "Backup {0} cannot be used to continue the series, nothing was loaded.",
   "matchzy.cc.endmatchnomatch": "No hay ninguna partida cargada o en curso, así que no hay partida que terminar con un ganador. Usa .forceend sin equipo para reiniciar.",
   "matchzy.pm.importnadeinvalid": "Código de lineup inválido: la posición y el ángulo deben ser 6 números.",
   "matchzy.pm.lineupinvalid": "La lineup {0} tiene una posición o un ángulo inválido y no se puede cargar.",

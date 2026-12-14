@@ -26,6 +26,8 @@
   "matchzy.restore.restoredsuccessfully": "Backup restored successfully from file: {0}",
   "matchzy.restore.queued": "Backup {0} will be restored when the match goes live (run the command again to restore it now).",
   "matchzy.restore.incomplete": "Backup {0} has no complete round data, nothing was restored.",
+  "matchzy.restore.preliveloaded": "Series continues from map {0} ({1}), series score {2} {3}-{4} {5}. The map starts after the ready-up.",
+  "matchzy.restore.preliveinvalid": "Backup {0} cannot be used to continue the series, nothing was loaded.",
   "matchzy.restore.stopcommandrequiresnodamage": "A request to restart the round cannot be given once a player has damaged any opposing player.",
 
   "matchzy.backup.stopduringhalftime": "You cannot use this command during halftime.",

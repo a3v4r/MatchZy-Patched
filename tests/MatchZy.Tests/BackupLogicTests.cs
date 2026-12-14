@@ -84,4 +84,55 @@ public class BackupLogicTests
             Assert.False(BackupLogic.IsCompleteValveBackup(Complete[..length]), $"length {length}");
         }
     }
+
+    // Matchdesk (src/server/match-backups.ts, restore/route.ts) reads round backups with these; a prelive file must not match them.
+    private static readonly System.Text.RegularExpressions.Regex PanelBackupFile = new(@"^matchzy_(-?\d+)_(\d+)_round(\d+)\.json$");
+    private static readonly System.Text.RegularExpressions.Regex PanelBackupLine = new(@"matchzy_(\d+)_(\d+)_round(\d+)\.json\s+\d{4}-\d\d-\d\d (\d\d:\d\d):\d\d\s.*\s(\d+)\s+(\d+)\s*$");
+
+    [Fact]
+    public void PreliveFileNameUsesTheRoundBackupMapNumber()
+    {
+        Assert.Equal("matchzy_14_1_prelive.json", BackupLogic.PreliveFileName(14, 1));
+        Assert.False(PanelBackupFile.IsMatch(BackupLogic.PreliveFileName(14, 1)));
+    }
+
+    [Fact]
+    public void IsPreliveBackup()
+    {
+        Assert.True(BackupLogic.IsPreliveBackup(new Dictionary<string, string> { ["backup_type"] = "prelive" }));
+        Assert.False(BackupLogic.IsPreliveBackup(new Dictionary<string, string> { ["round"] = "05", ["valve_backup"] = "" }));
+        Assert.False(BackupLogic.IsPreliveBackup(new Dictionary<string, string> { ["backup_type"] = "round" }));
+    }
+
+    [Theory]
+    [InlineData("14", 1, 3, 3, "1", true)]
+    [InlineData("14", 2, 3, 3, null, true)]     // no "mapnumber": the match config decides
+    [InlineData("14", 0, 1, 1, "0", true)]
+    [InlineData(null, 1, 3, 3, "1", false)]
+    [InlineData("abc", 1, 3, 3, "1", false)]
+    [InlineData("14", 3, 3, 3, "3", false)]     // past the last map
+    [InlineData("14", -1, 3, 3, "-1", false)]
+    [InlineData("14", 1, 3, 1, "1", false)]     // no map side for the map
+    [InlineData("14", 1, 3, 3, "2", false)]     // file and config disagree
+    public void PreliveError(string? matchId, int mapNumber, int maps, int sides, string? fileMapNumber, bool valid) =>
+        Assert.Equal(valid, BackupLogic.GetPreliveError(matchId, mapNumber, maps, sides, fileMapNumber) == null);
+
+    [Fact]
+    public void PreliveListLine()
+    {
+        var data = new Dictionary<string, string>
+        {
+            ["backup_type"] = "prelive",
+            ["timestamp"] = "2026-12-14 18:05:11",
+            ["team1_name"] = "Alpha",
+            ["team2_name"] = "Bravo",
+            ["map_name"] = "de_inferno",
+            ["team1_series_score"] = "1",
+            ["team2_series_score"] = "0",
+        };
+        string line = BackupLogic.PreliveListLine("C:\\cs2\\csgo\\MatchZyDataBackup\\matchzy_14_1_prelive.json", data);
+        Assert.Equal("C:\\cs2\\csgo\\MatchZyDataBackup\\matchzy_14_1_prelive.json 2026-12-14 18:05:11 Alpha Bravo de_inferno prelive 1 0", line);
+        Assert.False(PanelBackupLine.IsMatch(line));
+        Assert.True(PanelBackupLine.IsMatch("C:\\x\\matchzy_14_0_round21.json 2026-12-14 17:40:02 Alpha Bravo de_mirage 12 9"));
+    }
 }

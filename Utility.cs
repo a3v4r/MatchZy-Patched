@@ -1020,6 +1020,8 @@ namespace MatchZy
             pendingRestoreFileName = "";
             pendingRestoreTechPauses = null;
             string nextMap = matchConfig.Maplist[matchConfig.CurrentMapNumber];
+            // Round backups start with the next map's first live round: until then the series score lives only in memory.
+            CreatePreliveBackup();
 
             if (isPaused)
                 UnpauseMatch();

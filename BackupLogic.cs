@@ -72,5 +72,39 @@ namespace MatchZy
         {
             return isMatchLive && matchStarted && isRestorePending;
         }
+
+        // "backup_type" of a between-maps backup. Round backups have no "backup_type".
+        public const string PreliveBackupType = "prelive";
+
+        // Written when a map of a series ends and the series goes on. mapNumber is the map about to be played, the same 0-based
+        // index as in round backup names (matchzy_<matchid>_<mapnumber>_roundNN.json).
+        public static string PreliveFileName(long matchId, int mapNumber)
+        {
+            return $"matchzy_{matchId}_{mapNumber}_prelive.json";
+        }
+
+        public static bool IsPreliveBackup(IReadOnlyDictionary<string, string> backupData)
+        {
+            return backupData.TryGetValue("backup_type", out var type) && type == PreliveBackupType;
+        }
+
+        // Why a between-maps backup cannot be loaded (for the log), or null. mapNumber is the backup's match config
+        // CurrentMapNumber, fileMapNumber its "mapnumber".
+        public static string? GetPreliveError(string? matchId, int mapNumber, int maplistCount, int mapSidesCount, string? fileMapNumber)
+        {
+            if (!long.TryParse(matchId, out _)) return "no match id";
+            if (mapNumber < 0 || mapNumber >= maplistCount) return $"map number {mapNumber} is not in the map list ({maplistCount} maps)";
+            if (mapNumber >= mapSidesCount) return $"no map side for map number {mapNumber}";
+            if (fileMapNumber != null && fileMapNumber != mapNumber.ToString()) return $"mapnumber {fileMapNumber} does not match the match config ({mapNumber})";
+            return null;
+        }
+
+        // matchzy_listbackups line of a between-maps backup: "<file> <timestamp> <team1> <team2> <map> prelive <series1> <series2>".
+        // Round backup lines end with the map score instead and have _roundNN in the file name.
+        public static string PreliveListLine(string file, IReadOnlyDictionary<string, string> backupData)
+        {
+            string Get(string key) => backupData.TryGetValue(key, out var value) ? value : "";
+            return $"{file} {Get("timestamp")} {Get("team1_name")} {Get("team2_name")} {Get("map_name")} prelive {Get("team1_series_score")} {Get("team2_series_score")}";
+        }
     }
 }

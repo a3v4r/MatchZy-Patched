@@ -139,6 +139,8 @@
   "matchzy.pracc.blind": "{lightblue}{0}{default} は {green}{1}{default} 秒間盲目になりました",
   "matchzy.restore.queued": "バックアップ {0} は試合開始時に復元されます (今すぐ復元するにはもう一度コマンドを実行してください)。",
   "matchzy.restore.incomplete": "バックアップ {0} には完全なラウンドデータがないため、何も復元されませんでした。",
+  "matchzy.restore.preliveloaded": "Series continues from map {0} ({1}), series score {2} {3}-{4} {5}. The map starts after the ready-up.",
+  "matchzy.restore.preliveinvalid": "Backup {0} cannot be used to continue the series, nothing was loaded.",
   "matchzy.cc.endmatchnomatch": "読み込み中または進行中の試合がないため、勝者を指定して終了できる試合がありません。リセットするにはチームを指定せずに .forceend を使用してください。",
   "matchzy.pm.importnadeinvalid": "無効なラインナップコードです: 位置と角度は6つの数値である必要があります。",
   "matchzy.pm.lineupinvalid": "ラインナップ {0} の位置または角度が無効なため、ロードできません。",

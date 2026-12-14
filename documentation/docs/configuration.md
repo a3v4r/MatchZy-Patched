@@ -157,7 +157,7 @@ Example: `matchzy_demo_upload_url "https://your-website.com/upload-endpoint"` <b
 <br>**`Default: ""`**
 
 ####`matchzy_loadbackup`
-:   Loads a match backup from the given file. Relative to `csgo/MatchZyDataBackup/`.
+:   Loads a match backup from the given file. Relative to `csgo/MatchZyDataBackup/`. A between-maps backup (`matchzy_<matchid>_<mapnumber>_prelive.json`, written when a map of a series ends and the series goes on) loads the match with its series score and puts map `<mapnumber>` (0-based) into warmup; the map then starts with the ready-up.
 
 ####`matchzy_loadbackup_url`
 :   Loads a match backup from a remote host by sending an HTTP(S) GET to the given URL. You may optionally provide an HTTP header and value pair using the header name and header value arguments. You should put all arguments inside quotation marks ("").

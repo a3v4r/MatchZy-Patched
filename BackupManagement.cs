@@ -285,6 +285,8 @@ namespace MatchZy
                     }
                 }
 
+                if (BackupLogic.IsPreliveBackup(backupData)) return LoadPreliveBackup(player, fileName, backupData);
+
                 // Checked before anything is changed: a refused restore must leave the running match as it is.
                 backupData.TryGetValue("round", out var roundNumber);
                 backupData.TryGetValue("matchid", out var backupMatchId);
@@ -585,6 +587,108 @@ namespace MatchZy
             }
         }
 
+        // Between-maps backup, written when a map of a series ends and the series goes on (before the change to the next map).
+        // Holds the match as the next map's warmup would start it: config with the new CurrentMapNumber, teams with the
+        // new series score. No round data: it is loaded with matchzy_loadbackup (LoadPreliveBackup).
+        public void CreatePreliveBackup()
+        {
+            try
+            {
+                int mapNumber = matchConfig.CurrentMapNumber;
+                string fileName = BackupLogic.PreliveFileName(liveMatchId, mapNumber);
+                string filePath = Path.Combine(Server.GameDirectory, "csgo", "MatchZyDataBackup", fileName);
+                Directory.CreateDirectory(Path.GetDirectoryName(filePath)!);
+                string mapSide = mapNumber < matchConfig.MapSides.Count ? matchConfig.MapSides[mapNumber] : "";
+
+                Dictionary<string, string> preliveData = new()
+                {
+                    { "backup_type", BackupLogic.PreliveBackupType },
+                    { "matchid", liveMatchId.ToString() },
+                    { "timestamp", DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") },
+                    { "map_name", matchConfig.Maplist[mapNumber] },
+                    { "mapnumber", mapNumber.ToString() },
+                    { "map_side", mapSide },
+                    { "knife", (mapSide == "knife").ToString() },
+                    { "team1", GetTeamConfig("team1") },
+                    { "team2", GetTeamConfig("team2") },
+                    { "team1_name", matchzyTeam1.teamName },
+                    { "team1_flag", matchzyTeam1.teamFlag },
+                    { "team1_tag", matchzyTeam1.teamTag },
+                    { "team2_name", matchzyTeam2.teamName },
+                    { "team2_flag", matchzyTeam2.teamFlag },
+                    { "team2_tag", matchzyTeam2.teamTag },
+                    { "team1_series_score", matchzyTeam1.seriesScore.ToString() },
+                    { "team2_series_score", matchzyTeam2.seriesScore.ToString() },
+                    { "match_loaded", isMatchSetup.ToString() },
+                    { "match_config", GetMatchConfig() },
+                };
+                File.WriteAllText(filePath, JsonSerializer.Serialize(preliveData, new JsonSerializerOptions { WriteIndented = true }));
+                Log($"[CreatePreliveBackup] Saved {fileName}: map {mapNumber} {matchConfig.Maplist[mapNumber]} ({mapSide}), series {matchzyTeam1.seriesScore}-{matchzyTeam2.seriesScore}");
+            }
+            catch (Exception e)
+            {
+                Log($"[CreatePreliveBackup FATAL] Error creating the JSON file: {e.Message}");
+            }
+        }
+
+        // Continues a series from a between-maps backup: replaces the loaded match (if any) with the backup's match and series
+        // score and puts its map into warmup as HandleMatchEnd does for the next map. The map then starts with the ready-up
+        // (knife round or the map's sides, from map_sides) and the series goes on as usual.
+        private bool LoadPreliveBackup(CCSPlayerController? player, string fileName, Dictionary<string, string> backupData)
+        {
+            backupData.TryGetValue("matchid", out var matchIdValue);
+            backupData.TryGetValue("mapnumber", out var fileMapNumber);
+            MatchConfig? config = backupData.TryGetValue("match_config", out var configJson)
+                ? Newtonsoft.Json.JsonConvert.DeserializeObject<MatchConfig>(configJson) : null;
+            Team? team1 = backupData.TryGetValue("team1", out var team1Json) ? Newtonsoft.Json.JsonConvert.DeserializeObject<Team>(team1Json) : null;
+            Team? team2 = backupData.TryGetValue("team2", out var team2Json) ? Newtonsoft.Json.JsonConvert.DeserializeObject<Team>(team2Json) : null;
+            string? error = config == null || team1 == null || team2 == null
+                ? "no match config or teams"
+                : BackupLogic.GetPreliveError(matchIdValue, config.CurrentMapNumber, config.Maplist.Count, config.MapSides.Count, fileMapNumber);
+            if (error != null)
+            {
+                Log($"[LoadPreliveBackup] {fileName} cannot be loaded: {error}");
+                ReplyToUserCommand(player, Localizer["matchzy.restore.preliveinvalid", fileName]);
+                return false;
+            }
+
+            // Like loading a match: whatever is loaded or running (and its timers, demo, queued restore) is dropped first.
+            ResetMatch(false);
+            liveMatchId = long.Parse(matchIdValue!);
+            matchConfig = config!;
+            matchzyTeam1 = team1!;
+            matchzyTeam2 = team2!;
+            // Backup files can come from a URL, so sanitize the names the same way as a match config (used in server commands).
+            matchzyTeam1.teamName = RemoveSpecialCharacters(matchzyTeam1.teamName ?? "");
+            matchzyTeam2.teamName = RemoveSpecialCharacters(matchzyTeam2.teamName ?? "");
+            isMatchSetup = true;
+            isRoundRestoring = false;
+            readyTimeWaitingUsed = 0;
+
+            string mapName = matchConfig.Maplist[matchConfig.CurrentMapNumber];
+            // Before the sides: the match cvars may include matchzy_knife_enabled_default, which the map side overrides.
+            ExecuteChangedConvars();
+            SetMapSides();
+            bool mapChanges = IsMapReloadRequiredForGameMode(matchConfig.Wingman) || mapReloadRequired || Server.MapName != mapName;
+            if (mapChanges)
+            {
+                SetCorrectGameMode();
+                ChangeMap(mapName, 0, CurrentMatchTimerToken());
+            }
+            StartWarmup();
+            UpdatePlayersMap();
+            UpdateHostname();
+            // After a map change players are placed when they join a team again.
+            if (!mapChanges) PlacePlayersOnMatchTeams();
+
+            Log($"[LoadPreliveBackup] Loaded {fileName}: match {liveMatchId} map {matchConfig.CurrentMapNumber} {mapName} ({matchConfig.MapSides[matchConfig.CurrentMapNumber]}), series {matchzyTeam1.seriesScore}-{matchzyTeam2.seriesScore}");
+            string message = Localizer["matchzy.restore.preliveloaded", matchConfig.CurrentMapNumber + 1, mapName,
+                matchzyTeam1.teamName, matchzyTeam1.seriesScore, matchzyTeam2.seriesScore, matchzyTeam2.teamName];
+            PrintToAllChat(message);
+            if (player == null) ReplyToUserCommand(null, message);
+            return true;
+        }
+
         public List<string> GetBackups(string matchID)
         {
             string backupDir = Path.Combine(Server.GameDirectory, "csgo", "MatchZyDataBackup");
@@ -642,6 +746,7 @@ namespace MatchZy
                     }
                 }
 
+                if (BackupLogic.IsPreliveBackup(backupData)) return BackupLogic.PreliveListLine(filePath.Split("/")[^1], backupData);
                 info = $"{filePath.Split("/")[^1]} {backupData["timestamp"]} {backupData["team1_name"]} {backupData["team2_name"]} {backupData["map_name"]} {backupData["team1_score"]} {backupData["team2_score"]}";
 
             }

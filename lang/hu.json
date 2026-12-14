@@ -127,6 +127,8 @@
   "matchzy.pm.notsavedpos": "Még nem mentettél pozíciót!",
   "matchzy.restore.queued": "A(z) {0} mentés a meccs élesítésekor lesz visszaállítva (futtasd újra a parancsot az azonnali visszaállításhoz).",
   "matchzy.restore.incomplete": "A(z) {0} mentés nem tartalmaz teljes kör adatot, semmi sem lett visszaállítva.",
+  "matchzy.restore.preliveloaded": "Series continues from map {0} ({1}), series score {2} {3}-{4} {5}. The map starts after the ready-up.",
+  "matchzy.restore.preliveinvalid": "Backup {0} cannot be used to continue the series, nothing was loaded.",
   "matchzy.cc.endmatchnomatch": "Nincs betöltött vagy futó meccs, így nincs mit győztessel lezárni. Használd a .forceend parancsot csapat nélkül a visszaállításhoz.",
   "matchzy.pm.importnadeinvalid": "Érvénytelen lineup kód: a pozíciónak és a szögnek 6 számból kell állnia.",
   "matchzy.pm.lineupinvalid": "A(z) {0} lineup pozíciója vagy szöge érvénytelen, nem tölthető be.",
