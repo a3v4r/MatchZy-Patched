@@ -322,6 +322,9 @@ namespace MatchZy
             // only reconnect, which resets it, when the map changes), and the game is not left paused.
             ResetReadyStatus();
             UnpauseIfPaused();
+            // A restore queued before this match was loaded belongs to another match.
+            isRoundRestorePending = false;
+            pendingRestoreFileName = "";
 
             matchConfig = new()
             {

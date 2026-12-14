@@ -400,6 +400,9 @@ namespace MatchZy
                         liveSetupRequired = true;
                     }
                 }
+                // Restoring now: a queued restore (this file or another) is done or superseded and must not run again later.
+                isRoundRestorePending = false;
+                pendingRestoreFileName = "";
                 // The bomb plants / defuses as they were at the start of the restored round (older backups do not have them).
                 if (backupData.TryGetValue("bomb_stats", out var savedBombStats)) bombStats.LoadJson(savedBombStats);
                 if (pendingRestoreTechPauses.HasValue)

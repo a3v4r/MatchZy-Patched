@@ -475,6 +475,7 @@ namespace MatchZy
                 lastMatchZyBackupFileName = "";
 
                 isRoundRestorePending = false;
+                pendingRestoreFileName = "";
                 playerHasTakenDamage = false;
 
                 // Unready all players
@@ -990,6 +991,9 @@ namespace MatchZy
                 Server.PrintToChatAll($"{chatPrefix} The series is tied at {ChatColors.Green}{matchzyTeam1.seriesScore}-{matchzyTeam2.seriesScore}{ChatColors.Default}");
             }
             matchConfig.CurrentMapNumber += 1;
+            // A restore queued on the finished map would otherwise run on the next map's ready-up and change back to the old map.
+            isRoundRestorePending = false;
+            pendingRestoreFileName = "";
             string nextMap = matchConfig.Maplist[matchConfig.CurrentMapNumber];
 
             if (isPaused)

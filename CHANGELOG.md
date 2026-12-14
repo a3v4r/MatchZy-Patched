@@ -1,5 +1,9 @@
 # MatchZy Changelog
 
+# Unreleased
+
+- Fixed a round restore queued during CS2 warmup staying queued after it had run, or after the series moved to the next map: on the next map's ready-up it changed back to the old map and restored its round. A queued restore is now dropped once any restore runs, when the series moves to the next map and when a match is loaded.
+
 # 0.9.1
 
 #### October 3, 2026
