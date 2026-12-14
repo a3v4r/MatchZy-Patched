@@ -173,6 +173,7 @@ public partial class MatchZy
     {
         try
         {
+            knifeSkipRestartPending = false;
             StartPendingDemoRecording();
             HandlePostRoundStartEvent(@event);
             return HookResult.Continue;

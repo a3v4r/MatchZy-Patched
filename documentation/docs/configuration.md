@@ -74,7 +74,7 @@ Again, inside `csgo/cfg/MatchZy`, a file named `config.cfg` should be present. T
 :   With `matchzy_ready_mode 1`: seconds between all players having joined and the match starting. Set to 0 to start right away.<br>**`Default: 10`**
 
 ####`matchzy_side_selection_timeout`
-:   Seconds the knife round winner has to choose a side with `.stay` / `.switch` (Get5's `get5_time_to_make_knife_decision`, which also works). Reminders are printed at the same times as for `matchzy_time_to_start`. When the time runs out, the knife winner stays on their side and the match goes live. Admins can decide earlier with `.sidedecision` / `matchzy_side_decision`. Set to 0 for no limit.<br>**`Default: 0`**
+:   Seconds the knife round winner has to choose a side with `.stay` / `.switch` (Get5's `get5_time_to_make_knife_decision`, which also works). Reminders are printed at the same times as for `matchzy_time_to_start`. When the time runs out, the knife winner stays on their side and the match goes live. A pause (`.forcepause`) stops the countdown until the match is unpaused. Admins can decide earlier with `.sidedecision` / `matchzy_side_decision`. Set to 0 for no limit.<br>**`Default: 0`**
 
 ####`matchzy_stop_command_available`
 :   Whether !stop/.stop command to restore the backup of the current round is enabled by default or not.<br>**`Default: false`**

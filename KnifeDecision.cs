@@ -11,6 +11,9 @@ namespace MatchZy
         // Seconds the knife winner has to choose a side before they stay. 0 = no limit.
         public int sideSelectionTimeout = 0;
         private int sideSelectionSecondsUsed = 0;
+        // Set by matchzy_skip_knife until the round_start after live.cfg's restart: the knife round may still end
+        // (last kill, or the restart itself) after isMatchLive is set, and must not be handled as a live round.
+        private bool knifeSkipRestartPending = false;
 
         [ConsoleCommand("matchzy_side_selection_timeout", "Seconds the knife winner has to choose a side; when the time runs out they stay. 0 = no limit. Default: 0")]
         [ConsoleCommand("get5_time_to_make_knife_decision", "Seconds the knife winner has to choose a side; when the time runs out they stay. 0 = no limit. Default: 0")]
@@ -72,9 +75,13 @@ namespace MatchZy
             Log($"[OnSkipKnifeCommand] {player?.PlayerName ?? "Console"} skipped the knife round.");
             // Cleared first: the knife round's round_end handler must not pick a winner for the round cut short by the restart.
             isKnifeRound = false;
+            knifeSkipRestartPending = true;
+            // Knife damage is normally shown and cleared when the knife ends; it must not go into the first live round's report.
+            playerDamageInfo.Clear();
             string message = Localizer["matchzy.knife.adminskippedknife"];
             PrintToAllChat(message);
             if (player == null) ReplyToUserCommand(player, message);
+            UnpauseBeforeLive();
             // live.cfg restarts the game (mp_restartgame 1), which also ends the knife round being played.
             StartLive();
         }
@@ -86,7 +93,17 @@ namespace MatchZy
                 Server.ExecuteCommand("mp_swapteams;");
                 SwapSidesInTeamData(true);
             }
+            UnpauseBeforeLive();
             StartLive();
+        }
+
+        // An admin pause (.forcepause) of the knife round or side selection would otherwise carry into the live match,
+        // with its reminder timer killed by StartLive.
+        private void UnpauseBeforeLive()
+        {
+            if (!isPaused) return;
+            Log("[UnpauseBeforeLive] Unpausing the match before it goes live.");
+            UnpauseMatch();
         }
 
         // Runs every second: when the knife winner has not chosen a side within matchzy_side_selection_timeout, they stay.
@@ -99,6 +116,8 @@ namespace MatchZy
                     sideSelectionSecondsUsed = 0;
                     return;
                 }
+                // A pause (.forcepause) stops the clock without resetting it.
+                if (isPaused) return;
                 sideSelectionSecondsUsed++;
                 int? timeLeft = KnifeDecisionLogic.TimeLeft(sideSelectionTimeout, sideSelectionSecondsUsed);
                 if (timeLeft == null) return;

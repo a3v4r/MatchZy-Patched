@@ -370,6 +370,7 @@ namespace MatchZy
            RegisterEventHandler<EventRoundEnd>((@event, info) => {
                 try 
                 {
+                    if (knifeSkipRestartPending) return HookResult.Continue;
                     if (isDryRun)
                     {
                         StartPracticeMode();

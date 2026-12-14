@@ -469,6 +469,7 @@ namespace MatchZy
 
                 isWarmup = true;
                 isKnifeRound = false;
+                knifeSkipRestartPending = false;
                 isSideSelectionPhase = false;
                 isMatchLive = false;
                 liveMatchId = -1;
