@@ -521,6 +521,7 @@ namespace MatchZy
                 matchzyTeam2.teamPlayers = null;
                 matchzyTeam1.teamCoaches = null;
                 matchzyTeam2.teamCoaches = null;
+                benchedPlayers.Clear();
 
                 HashSet<CCSPlayerController> coaches = GetAllCoaches();
 

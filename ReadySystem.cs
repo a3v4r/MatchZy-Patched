@@ -89,6 +89,8 @@ public partial class MatchZy
         foreach (var key in playerData.Keys)
         {
             if (!playerData[key].IsValid) continue;
+            // As in Get5 (coaches_must_ready false): coaches do not need to ready up.
+            if (!includeCoaches && IsCoach(playerData[key])) continue;
             if (playerData[key].TeamNum == team) {
                 playerCount++;
                 if (playerReadyStatus[key] == true) readyCount++;

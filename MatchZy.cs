@@ -314,14 +314,28 @@ namespace MatchZy
                     if (int.TryParse(info.ArgByIndex(1), out int joiningTeam)) {
                         CsTeam playerTeam = GetPlayerTeam(player);
                         bool keepInSpectator = IsKeptInSpectator(player, playerTeam);
-                        if (!UnknownPlayerLogic.CanJoinTeam((int)playerTeam, joiningTeam, GetUnknownPlayerAction(), keepInSpectator)) {
+                        bool mayBench = GetRosterTeam(player) != null && GetConfiguredCoachTeam(player) == null && !IsCoach(player);
+                        if (!UnknownPlayerLogic.CanJoinTeam((int)playerTeam, joiningTeam, GetUnknownPlayerAction(), keepInSpectator, mayBench)) {
                             if (keepInSpectator && joiningTeam == (int)playerTeam)
                             {
-                                NotifySideFull(player);
+                                if (GetConfiguredCoachTeam(player) is Team coachTeam)
+                                {
+                                    ReplyToUserCommand(player, Localizer["matchzy.coach.wingman", coachTeam.teamName]);
+                                }
+                                else
+                                {
+                                    NotifySideFull(player);
+                                }
                                 // Not left without a team (team select screen) while waiting for a slot.
                                 if (player.Team == CsTeam.None) SwitchPlayerTeam(player, CsTeam.Spectator);
                             }
                             return HookResult.Stop;
+                        }
+                        // Going to spectator gives up the slot until the player joins the side again.
+                        if (mayBench)
+                        {
+                            if (joiningTeam == (int)CsTeam.Spectator) benchedPlayers.Add(player.SteamID);
+                            else benchedPlayers.Remove(player.SteamID);
                         }
                     }
                 }

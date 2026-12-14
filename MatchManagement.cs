@@ -324,6 +324,7 @@ namespace MatchZy
             matchzyTeam2.teamPlayers = MatchConfigJson.NormalizeRoster(team2["players"]);
             matchzyTeam1.teamCoaches = MatchConfigJson.NormalizeRoster(team1["coaches"]);
             matchzyTeam2.teamCoaches = MatchConfigJson.NormalizeRoster(team2["coaches"]);
+            benchedPlayers.Clear();
 
             // The previous match's veto must not decide who starts or picks sides in this one.
             lastVetoTeam = CsTeam.None;
@@ -697,6 +698,10 @@ namespace MatchZy
             return playerTeam;
         }
 
+        // Roster players (SteamID) who wait in spectator: held by players_per_team or gone to spectator themselves. They are not
+        // put back on their side until they join it (jointeam), also on the next map of a series. Cleared on match load and reset.
+        private readonly HashSet<ulong> benchedPlayers = new();
+
         // The match team whose "players" list the player, or null.
         private Team? GetRosterTeam(CCSPlayerController player)
         {
@@ -735,19 +740,23 @@ namespace MatchZy
         {
             Team? team = GetRosterTeam(player);
             if (team == null || GetConfiguredCoachTeam(player) != null) return;
+            benchedPlayers.Add(player.SteamID);
             Log($"[NotifySideFull] {player.PlayerName} ({player.SteamID}) waits in spectator: {team.teamName} already has {matchConfig.PlayersPerTeam} players");
             ReplyToUserCommand(player, Localizer["matchzy.team.full", team.teamName, matchConfig.PlayersPerTeam]);
         }
 
         // The team a player is put on in a loaded match with rosters (GetPlayerTeam), except that a configured coach is made
-        // coach, and a roster player beyond players_per_team on the side waits in spectator (notify: tell the player why).
+        // coach, and a roster player beyond players_per_team on the side, or one on the bench, waits in spectator
+        // (notify: tell the player why).
         private CsTeam GetPlacementTeam(CCSPlayerController player, bool notify)
         {
             CsTeam team = GetPlayerTeam(player);
             if (team != CsTeam.CounterTerrorist && team != CsTeam.Terrorist) return team;
             Team? coachTeam = GetConfiguredCoachTeam(player);
             if (coachTeam != null) return MakeConfiguredCoach(player, coachTeam) ? team : CsTeam.Spectator;
+            if (!IsCoach(player) && benchedPlayers.Contains(player.SteamID)) return CsTeam.Spectator;
             if (!IsKeptInSpectator(player, team)) return team;
+            benchedPlayers.Add(player.SteamID);
             if (notify) NotifySideFull(player);
             return CsTeam.Spectator;
         }
@@ -756,7 +765,7 @@ namespace MatchZy
         // updated yet: roster slots are handed out here, players already on their side first.
         private void PlaceOnMatchTeams(List<CCSPlayerController> players)
         {
-            var rosterPlayers = players.Where(p => GetRosterTeam(p) != null && GetConfiguredCoachTeam(p) == null && !IsCoach(p)).ToList();
+            var rosterPlayers = players.Where(p => GetRosterTeam(p) != null && GetConfiguredCoachTeam(p) == null && !IsCoach(p) && !benchedPlayers.Contains(p.SteamID)).ToList();
             bool[] hasSlot = TeamLimitLogic.AssignSlots(
                 rosterPlayers.Select(p => (GetRosterTeam(p) == matchzyTeam1 ? 1 : 2, p.Team == GetPlayerTeam(p))).ToList(),
                 matchConfig.PlayersPerTeam);

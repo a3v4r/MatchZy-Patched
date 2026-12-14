@@ -77,7 +77,7 @@ Other optional fields (Get5 compatible):
 - `"side_type"`: `standard` (default), `always_knife`, `never_knife` or `random`: how sides are chosen for maps without an entry in `map_sides`.
 - `"players"` can also be an array of SteamID64s, e.g. `"players": ["76561198264582285", "76561197960265728"]`.
 - `"coaches"` in `team1` / `team2`, in the same format as `"players"`: these players are made coaches of the team when they join (also after a reconnect or a round restore) and never take a player slot. A SteamID64 in both `players` and `coaches` is a coach. Not available in wingman (configured coaches stay in spectators).
-- `"players_per_team"` (default 5) also limits the side: a roster player beyond it (e.g. a substitute) stays in spectators until a slot frees up. Coaches are not counted.
+- `"players_per_team"` (default 5) also limits the side: a roster player beyond it (e.g. a substitute) stays in spectators until a slot frees up, then joins the side from the team menu. Slots go to whoever joins first; a roster player can give up their slot by going to spectators (`jointeam 1`) and stays there, also on the next map of a series, until they join the side again. Coaches are not counted and do not need to `.ready`.
 - `true`/`false` fields also accept `1`/`0`.
 
 Entries in `"cvars"` must be a real convar (like `mp_friendlyfire`) or a MatchZy/Get5 setting (like `matchzy_remote_log_url`), and the value cannot contain `"`, `;` or line breaks. Console commands (e.g. `quit`, `exec`), MatchZy/Get5 commands that perform an action (such as `matchzy_loadmatch_url` or `get5_endmatch`), `rcon_password` and `matchzy_everyone_is_admin` are ignored and logged. `matchzy_demo_path` and `matchzy_demo_name_format` must be relative paths without `..`.

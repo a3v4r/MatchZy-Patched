@@ -33,9 +33,11 @@ namespace MatchZy
             return matchTeam;
         }
 
-        // Whether a jointeam command is let through: only to the team the player belongs on.
-        public static bool CanJoinTeam(int matchTeam, int joiningTeam, UnknownPlayerAction action, bool keepInSpectator = false)
+        // Whether a jointeam command is let through: only to the team the player belongs on. allowSpectator: a roster player
+        // (not a coach) may also go to spectator to give up their slot, e.g. a substitute who joined before a starter.
+        public static bool CanJoinTeam(int matchTeam, int joiningTeam, UnknownPlayerAction action, bool keepInSpectator = false, bool allowSpectator = false)
         {
+            if (allowSpectator && joiningTeam == 1 && (matchTeam == 2 || matchTeam == 3)) return true;
             return joiningTeam == AllowedTeam(matchTeam, action, keepInSpectator);
         }
     }

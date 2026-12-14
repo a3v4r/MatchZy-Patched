@@ -4,6 +4,7 @@ using CounterStrikeSharp.API.Core.Attributes.Registration;
 using Newtonsoft.Json.Linq;
 using System.Text.Json.Serialization;
 using CounterStrikeSharp.API;
+using CounterStrikeSharp.API.Modules.Utils;
 
 namespace MatchZy
 {
@@ -136,7 +137,12 @@ namespace MatchZy
                 CCSPlayerController? addedPlayer = Utilities.GetPlayerFromSteamId(addedSteamId);
                 if (addedPlayer != null && addedPlayer.IsValid && !addedPlayer.IsBot && !addedPlayer.IsHLTV && addedPlayer.Connected == PlayerConnectedState.Connected)
                 {
-                    SwitchPlayerTeam(addedPlayer, GetPlacementTeam(addedPlayer, true));
+                    CsTeam placedTeam = GetPlacementTeam(addedPlayer, true);
+                    SwitchPlayerTeam(addedPlayer, placedTeam);
+                    if (playerTeam != "spec" && placedTeam == CsTeam.Spectator)
+                    {
+                        command.ReplyToCommand($"The side of {playerTeam} already has {matchConfig.PlayersPerTeam} players: {playerName} stays in spectator until a slot frees up.");
+                    }
                 }
             }
         }
@@ -168,10 +174,21 @@ namespace MatchZy
             if (success)
             {
                 command.ReplyToCommand($"Successfully removed player {steamId}");
+                benchedPlayers.Remove(steamId);
                 CCSPlayerController? removedPlayer = Utilities.GetPlayerFromSteamId(steamId);
                 if (IsPlayerValid(removedPlayer))
                 {
-                    if (GetUnknownPlayerAction() == UnknownPlayerAction.Spectator)
+                    // A coach from the config's "coaches" stops coaching; also listed in "players", they play for the team.
+                    if (matchzyTeam1.coach.Remove(removedPlayer!) | matchzyTeam2.coach.Remove(removedPlayer!))
+                    {
+                        removedPlayer!.Clan = "";
+                        SetPlayerVisible(removedPlayer);
+                    }
+                    if (GetRosterTeam(removedPlayer!) != null || GetConfiguredCoachTeam(removedPlayer!) != null)
+                    {
+                        SwitchPlayerTeam(removedPlayer!, GetPlacementTeam(removedPlayer!, true));
+                    }
+                    else if (GetUnknownPlayerAction() == UnknownPlayerAction.Spectator)
                     {
                         MoveUnknownPlayerToSpectator(removedPlayer!);
                     }
@@ -191,6 +208,8 @@ namespace MatchZy
 
         public bool AddPlayerToTeam(string steamId, string name, JToken? team)
         {
+            // A configured coach stays a coach: matchzy_removeplayer first.
+            if (MatchConfigJson.IsInRoster(matchzyTeam1.teamCoaches, steamId) || MatchConfigJson.IsInRoster(matchzyTeam2.teamCoaches, steamId)) return false;
             if (matchzyTeam1.teamPlayers != null && matchzyTeam1.teamPlayers[steamId] != null) return false;
             if (matchzyTeam2.teamPlayers != null && matchzyTeam2.teamPlayers[steamId] != null) return false;
             if (matchConfig.Spectators != null && matchConfig.Spectators[steamId] != null) return false;
@@ -212,7 +231,8 @@ namespace MatchZy
 
         public bool RemovePlayerFromTeam(string steamId)
         {
-            List<JToken?> teams = [matchzyTeam1.teamPlayers, matchzyTeam2.teamPlayers, matchConfig.Spectators];
+            // Coaches first: one also listed in "players" stays in the team as a player.
+            List<JToken?> teams = [matchzyTeam1.teamCoaches, matchzyTeam2.teamCoaches, matchzyTeam1.teamPlayers, matchzyTeam2.teamPlayers, matchConfig.Spectators];
 
             foreach (var team in teams)
             {

@@ -67,6 +67,28 @@ public class UnknownPlayerLogicTests
         Assert.False(UnknownPlayerLogic.CanJoinTeam(Terrorist, None, action, keepInSpectator: true));
     }
 
+    [Theory]
+    [InlineData(UnknownPlayerAction.Spectator)]
+    [InlineData(UnknownPlayerAction.Kick)]
+    public void RosterPlayerMayGiveUpSlotWhenAllowed(UnknownPlayerAction action)
+    {
+        // A substitute who joined before a starter goes to spectator to free the slot.
+        Assert.True(UnknownPlayerLogic.CanJoinTeam(CounterTerrorist, Spectator, action, allowSpectator: true));
+        Assert.True(UnknownPlayerLogic.CanJoinTeam(Terrorist, Spectator, action, keepInSpectator: true, allowSpectator: true));
+        // The own side as before, never the other side or auto-select.
+        Assert.True(UnknownPlayerLogic.CanJoinTeam(CounterTerrorist, CounterTerrorist, action, allowSpectator: true));
+        Assert.False(UnknownPlayerLogic.CanJoinTeam(CounterTerrorist, Terrorist, action, allowSpectator: true));
+        Assert.False(UnknownPlayerLogic.CanJoinTeam(CounterTerrorist, None, action, allowSpectator: true));
+        Assert.False(UnknownPlayerLogic.CanJoinTeam(Terrorist, Terrorist, action, keepInSpectator: true, allowSpectator: true));
+    }
+
+    [Fact]
+    public void AllowSpectatorDoesNotLetUnknownPlayersJoinSides()
+    {
+        Assert.False(UnknownPlayerLogic.CanJoinTeam(None, CounterTerrorist, UnknownPlayerAction.Spectator, allowSpectator: true));
+        Assert.False(UnknownPlayerLogic.CanJoinTeam(None, Spectator, UnknownPlayerAction.Kick, allowSpectator: true));
+    }
+
     [Fact]
     public void KeepInSpectatorOnlyAffectsTeamPlayers()
     {

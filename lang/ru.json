@@ -154,5 +154,6 @@
     "matchzy.unknownplayer.spectator": "{green}{0}{default} нет в составах матча: игрок переведён в наблюдатели.",
     "matchzy.team.full": "У {green}{0}{default} на стороне уже максимум игроков ({1}). Вы остаётесь в наблюдателях: зайдите за команду, когда освободится место.",
     "matchzy.coach.configured": "{green}{0}{default} - тренер {green}{1}{default} (указан в конфиге матча).",
-    "matchzy.coach.cannotuncoach": "Вы тренер {green}{0}{default} по конфигу матча и не можете перестать тренировать."
+    "matchzy.coach.cannotuncoach": "Вы тренер {green}{0}{default} по конфигу матча и не можете перестать тренировать.",
+    "matchzy.coach.wingman": "Вы тренер {green}{0}{default} по конфигу матча: в wingman тренеров нет, вы остаётесь в наблюдателях."
 }

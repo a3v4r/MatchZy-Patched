@@ -79,6 +79,7 @@ public partial class MatchZy
         matchzyTeam1.coach.Remove(player);
         matchzyTeam2.coach.Remove(player);
         team.coach.Add(player);
+        benchedPlayers.Remove(player.SteamID);
         player.Clan = $"[{team.teamName} COACH]";
         if (player.InGameMoneyServices != null) player.InGameMoneyServices.Account = 0;
     }

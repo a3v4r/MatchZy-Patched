@@ -321,6 +321,12 @@ namespace MatchZy
                     pendingRestoreTechPauses = (BackupLogic.ParseCount(team1TechPauses), BackupLogic.ParseCount(team2TechPauses));
                 }
 
+                // A backup taken before coaches were saved has none: the loaded config's coaches are kept for the same match.
+                bool sameMatch = backupMatchId == liveMatchId.ToString();
+                var team1ConfigCoaches = matchzyTeam1.teamCoaches;
+                var team2ConfigCoaches = matchzyTeam2.teamCoaches;
+                if (!sameMatch) benchedPlayers.Clear();
+
                 // MatchID is set first to avoid generating a new one.
                 if (backupData.TryGetValue("matchid", out var matchId))
                 {
@@ -342,6 +348,7 @@ namespace MatchZy
                 {
                     matchzyTeam1 = Newtonsoft.Json.JsonConvert.DeserializeObject<Team>(team1config)!;
                     matchzyTeam1.coach = team1Coaches;
+                    if (sameMatch) matchzyTeam1.teamCoaches ??= team1ConfigCoaches;
                     // Backup files can come from a URL, so sanitize the name the same way as a match config (it is used in server commands).
                     matchzyTeam1.teamName = RemoveSpecialCharacters(matchzyTeam1.teamName ?? "");
                 }
@@ -349,6 +356,7 @@ namespace MatchZy
                 {
                     matchzyTeam2 = Newtonsoft.Json.JsonConvert.DeserializeObject<Team>(team2config)!;
                     matchzyTeam2.coach = team2Coaches;
+                    if (sameMatch) matchzyTeam2.teamCoaches ??= team2ConfigCoaches;
                     matchzyTeam2.teamName = RemoveSpecialCharacters(matchzyTeam2.teamName ?? "");
                 }
                 if (backupData.TryGetValue("team1_side", out var team1Side))
