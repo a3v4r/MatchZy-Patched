@@ -130,11 +130,19 @@ namespace MatchZy
             string uploadHeaderValue = demoUploadHeaderValue;
             AddTimer(delay, () =>
             {
-                if (isDemoRecording)
+                // A demo started meanwhile belongs to the next match (loaded and live within the GOTV flush delay).
+                if (isDemoRecording && this.activeDemoFile != activeDemoFile)
                 {
-                    Server.ExecuteCommand($"tv_stoprecord");
+                    Log($"[StopDemoRecording] {this.activeDemoFile} was started after {activeDemoFile} was stopped, keeping it.");
                 }
-                isDemoRecording = false;
+                else
+                {
+                    if (isDemoRecording)
+                    {
+                        Server.ExecuteCommand($"tv_stoprecord");
+                    }
+                    isDemoRecording = false;
+                }
                 AddTimer(15, () =>
                 {
                     Task.Run(async () =>

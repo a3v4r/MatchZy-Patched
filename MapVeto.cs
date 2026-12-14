@@ -361,9 +361,16 @@ namespace MatchZy
                 // if (displayGotvVeto) {
                 //     delay += GetTvDelay();
                 // }
+                MatchTimerToken vetoToken = CurrentMatchTimerToken();
                 AddTimer(delay, () => {
+                    if (!IsMatchTimerCurrent(vetoToken, "the map change after the veto"))
+                    {
+                        // Otherwise only cleared on map start, and it holds the ready-up countdown.
+                        mapChangePending = false;
+                        return;
+                    }
                     string nextMap = matchConfig.Maplist[matchConfig.CurrentMapNumber];
-                    ChangeMap(nextMap, 3);
+                    ChangeMap(nextMap, 3, vetoToken);
                 });
             }
             isWarmup = true;

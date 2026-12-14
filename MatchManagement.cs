@@ -298,6 +298,11 @@ namespace MatchZy
                 return false;
             }
 
+            // A pug / scrim that just ended is still waiting for its delayed reset (EndSeries): do it now, as it would
+            // otherwise either reset this match or be skipped and leave the old match's state behind.
+            if (seriesEnded) ResetMatch(false);
+            matchGeneration++;
+
             if(jsonDataObject["matchid"] != null)
             {
                 liveMatchId = (long)jsonDataObject["matchid"]!;
@@ -743,7 +748,10 @@ namespace MatchZy
                 ResetMatch(warmupCfgRequired);
                 return;
             }
+            MatchTimerToken resetToken = CurrentMatchTimerToken();
             AddTimer(restartDelay, () => {
+                // Already reset (e.g. get5_endmatch) and maybe a new match loaded: that one must not be reset.
+                if (!IsMatchTimerCurrent(resetToken, "the reset after the series end")) return;
                 ResetMatch(warmupCfgRequired);
             });
         }

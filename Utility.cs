@@ -441,6 +441,7 @@ namespace MatchZy
         {
             try
             {
+                matchGeneration++;
                 CancelPendingDemoRecording();
                 ResetTechPauses();
                 bombStats.Clear();
@@ -927,6 +928,18 @@ namespace MatchZy
         // True from the end of a map until the next map goes live.
         private bool currentMapFinished = false;
 
+        // Raised by ResetMatch and on match load; see MatchTimerToken.
+        private int matchGeneration = 0;
+
+        private MatchTimerToken CurrentMatchTimerToken() => new(matchGeneration, liveMatchId, matchConfig.CurrentMapNumber);
+
+        private bool IsMatchTimerCurrent(MatchTimerToken scheduled, string action)
+        {
+            if (MatchTimerLogic.IsStillCurrent(scheduled, CurrentMatchTimerToken())) return true;
+            Log($"[MatchTimer] Skipped {action}: it was scheduled for match {scheduled.MatchId} map {scheduled.MapNumber}, which has since been ended or replaced.");
+            return false;
+        }
+
         private void HandleMatchEnd()
         {
             if (!isMatchLive) return;
@@ -1007,10 +1020,13 @@ namespace MatchZy
 
             KillPhaseTimers();
 
+            MatchTimerToken nextMapToken = CurrentMatchTimerToken();
             AddTimer(restartDelay - 4, () =>
             {
                 if (!isMatchSetup) return;
-                ChangeMap(nextMap, 3.0f);
+                // The series may have been stopped (and another match loaded) during the delay.
+                if (!IsMatchTimerCurrent(nextMapToken, $"the change to the next map {nextMap}")) return;
+                ChangeMap(nextMap, 3.0f, nextMapToken);
                 matchStarted = false;
                 readyAvailable = true;
                 isPaused = false;
@@ -1027,11 +1043,13 @@ namespace MatchZy
             });
         }
 
-        private void ChangeMap(string mapName, float delay)
+        // scheduledFor: skip the change if that match is no longer the current one when the delay runs out.
+        private void ChangeMap(string mapName, float delay, MatchTimerToken? scheduledFor = null)
         {
             Log($"[ChangeMap] Changing map to {mapName} with delay {delay}");
             AddTimer(delay, () =>
             {
+                if (scheduledFor.HasValue && !IsMatchTimerCurrent(scheduledFor.Value, $"the change to map {mapName}")) return;
                 if (long.TryParse(mapName, out _))
                 {
                     KickBots();

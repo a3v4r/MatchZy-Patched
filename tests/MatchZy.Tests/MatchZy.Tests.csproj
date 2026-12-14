@@ -31,6 +31,7 @@
     <Compile Include="..\..\PauseLogic.cs" Link="Plugin\PauseLogic.cs" />
     <Compile Include="..\..\LiveEventLogic.cs" Link="Plugin\LiveEventLogic.cs" />
     <Compile Include="..\..\UnknownPlayerLogic.cs" Link="Plugin\UnknownPlayerLogic.cs" />
+    <Compile Include="..\..\MatchTimerLogic.cs" Link="Plugin\MatchTimerLogic.cs" />
   </ItemGroup>
 
 </Project>

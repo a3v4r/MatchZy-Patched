@@ -2,6 +2,7 @@
 
 # Unreleased
 
+- Fixed a series stopped between maps (`get5_endmatch` / `.forceend`) and a new match loaded right after: the stopped series' delayed change to its next map still ran and changed the map and sides of the new match. The delayed next-map change, the reset after a series end, the map change after a veto and the demo stop after a map now do nothing once the match they were scheduled for has been reset or replaced. Loading a match while an ended pug is still waiting for its reset now resets it first, instead of the new match being reset a few seconds later.
 - Fixed a round restore queued during CS2 warmup staying queued after it had run, or after the series moved to the next map: on the next map's ready-up it changed back to the old map and restored its round. A queued restore is now dropped once a restore runs on the current map (a restore that changes map first re-queues itself until the map has loaded), when the series moves to the next map, when a match is loaded and when CS2 warmup ends in a started match (e.g. Force start via mp_warmup_end), together with its saved tech pause counts. A queued restore that changes map from the ready-up is no longer dropped before the map has loaded.
 
 # 0.9.1
