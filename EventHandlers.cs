@@ -156,6 +156,19 @@ public partial class MatchZy
         }
     }
 
+    public HookResult EventWarmupEndHandler(EventWarmupEnd @event, GameEventInfo info)
+    {
+        if (BackupLogic.ShouldDropQueuedRestoreOnWarmupEnd(isMatchLive, matchStarted, isRoundRestorePending))
+        {
+            Log($"[EventWarmupEnd] Warmup ended in a started match, dropping the queued restore of {pendingRestoreFileName}");
+            isRoundRestorePending = false;
+            pendingRestoreFileName = "";
+            pendingRestoreTechPauses = null;
+            isRoundRestoring = false;
+        }
+        return HookResult.Continue;
+    }
+
     public HookResult EventRoundStartHandler(EventRoundStart @event, GameEventInfo info)
     {
         try

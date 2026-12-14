@@ -2,7 +2,7 @@
 
 # Unreleased
 
-- Fixed a round restore queued during CS2 warmup staying queued after it had run, or after the series moved to the next map: on the next map's ready-up it changed back to the old map and restored its round. A queued restore is now dropped once any restore runs, when the series moves to the next map and when a match is loaded.
+- Fixed a round restore queued during CS2 warmup staying queued after it had run, or after the series moved to the next map: on the next map's ready-up it changed back to the old map and restored its round. A queued restore is now dropped once a restore runs on the current map (a restore that changes map first re-queues itself until the map has loaded), when the series moves to the next map, when a match is loaded and when CS2 warmup ends in a started match (e.g. Force start via mp_warmup_end), together with its saved tech pause counts. A queued restore that changes map from the ready-up is no longer dropped before the map has loaded.
 
 # 0.9.1
 

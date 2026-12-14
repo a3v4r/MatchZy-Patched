@@ -46,6 +46,15 @@ public class BackupLogicTests
     [InlineData("-1", 0)]
     public void ParseCount(string? value, int expected) => Assert.Equal(expected, BackupLogic.ParseCount(value));
 
+    [Theory]
+    [InlineData(true, true, true, true)]     // queued in warmup of a live match, warmup ended: stale
+    [InlineData(false, false, true, false)]  // loadbackup after a server restart: waits for the ready-up
+    [InlineData(false, true, true, false)]
+    [InlineData(true, false, true, false)]
+    [InlineData(true, true, false, false)]   // nothing queued
+    public void DropQueuedRestoreOnWarmupEnd(bool live, bool started, bool pending, bool expected) =>
+        Assert.Equal(expected, BackupLogic.ShouldDropQueuedRestoreOnWarmupEnd(live, started, pending));
+
     [Fact]
     public void CutOffCopyOfRealFileIsIncomplete()
     {

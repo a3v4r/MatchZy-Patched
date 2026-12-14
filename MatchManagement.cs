@@ -325,6 +325,8 @@ namespace MatchZy
             // A restore queued before this match was loaded belongs to another match.
             isRoundRestorePending = false;
             pendingRestoreFileName = "";
+            pendingRestoreTechPauses = null;
+            isRoundRestoring = false;
 
             matchConfig = new()
             {

@@ -49,5 +49,13 @@ namespace MatchZy
         {
             return int.TryParse(value, out int count) && count > 0 ? count : 0;
         }
+
+        // A restore queued while a started match was in CS2 warmup can only run from HandleMatchStart, which a started match
+        // never reaches again, so once the warmup ends (e.g. mp_warmup_end) it is stale. Not live (loadbackup after a server
+        // restart) the queue waits for the ready-up and must stay.
+        public static bool ShouldDropQueuedRestoreOnWarmupEnd(bool isMatchLive, bool matchStarted, bool isRestorePending)
+        {
+            return isMatchLive && matchStarted && isRestorePending;
+        }
     }
 }

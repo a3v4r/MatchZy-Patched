@@ -802,11 +802,13 @@ namespace MatchZy
             isDryRun = false;
             if (isRoundRestorePending)
             {
+                // RestoreRoundBackup clears the queue when it restores now, and keeps it when it changes map first.
                 bool restoreStarted = RestoreRoundBackup(null, pendingRestoreFileName);
+                if (restoreStarted) return;
+                // A refused restore (e.g. incomplete round data) must not leave everyone ready in warmup: start normally.
                 isRoundRestorePending = false;
                 pendingRestoreFileName = "";
-                // A refused restore (e.g. incomplete round data) must not leave everyone ready in warmup: start normally.
-                if (restoreStarted) return;
+                pendingRestoreTechPauses = null;
             }
             // If default names, we pick a player and use their name as their team name
             if (matchzyTeam1.teamName == "COUNTER-TERRORISTS")
@@ -994,6 +996,7 @@ namespace MatchZy
             // A restore queued on the finished map would otherwise run on the next map's ready-up and change back to the old map.
             isRoundRestorePending = false;
             pendingRestoreFileName = "";
+            pendingRestoreTechPauses = null;
             string nextMap = matchConfig.Maplist[matchConfig.CurrentMapNumber];
 
             if (isPaused)
