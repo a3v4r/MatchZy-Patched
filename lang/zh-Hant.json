@@ -141,6 +141,7 @@
   "matchzy.restore.incomplete": "備份 {0} 沒有完整的回合資料，未還原任何內容。",
   "matchzy.restore.preliveloaded": "Series continues from map {0} ({1}), series score {2} {3}-{4} {5}. The map starts after the ready-up.",
   "matchzy.restore.preliveinvalid": "Backup {0} cannot be used to continue the series, nothing was loaded.",
+  "matchzy.restore.prelivematchstarted": "Match {0} has started, loading backup {1} would reset it to the warmup of the backup's map. Run the same command again to load it.",
   "matchzy.cc.endmatchnomatch": "目前沒有已載入或進行中的比賽，無法以指定勝方結束比賽。如需重置，請使用不帶隊伍參數的 .forceend。",
   "matchzy.pm.importnadeinvalid": "Lineup 代碼無效：位置和角度必須是 6 個數字。",
   "matchzy.pm.lineupinvalid": "Lineup {0} 的位置或角度無效，無法載入。",

@@ -105,17 +105,28 @@ public class BackupLogicTests
     }
 
     [Theory]
-    [InlineData("14", 1, 3, 3, "1", true)]
-    [InlineData("14", 2, 3, 3, null, true)]     // no "mapnumber": the match config decides
-    [InlineData("14", 0, 1, 1, "0", true)]
-    [InlineData(null, 1, 3, 3, "1", false)]
-    [InlineData("abc", 1, 3, 3, "1", false)]
-    [InlineData("14", 3, 3, 3, "3", false)]     // past the last map
-    [InlineData("14", -1, 3, 3, "-1", false)]
-    [InlineData("14", 1, 3, 1, "1", false)]     // no map side for the map
-    [InlineData("14", 1, 3, 3, "2", false)]     // file and config disagree
-    public void PreliveError(string? matchId, int mapNumber, int maps, int sides, string? fileMapNumber, bool valid) =>
-        Assert.Equal(valid, BackupLogic.GetPreliveError(matchId, mapNumber, maps, sides, fileMapNumber) == null);
+    [InlineData("14", 1, 3, "knife,knife,knife", "1", true)]
+    [InlineData("14", 2, 3, "team1_ct,team1_t,team2_ct", null, true)]     // no "mapnumber": the match config decides
+    [InlineData("14", 1, 3, "knife,team2_t,knife", "1", true)]
+    [InlineData("14", 0, 1, "team1_t", "0", true)]
+    [InlineData(null, 1, 3, "knife,knife,knife", "1", false)]
+    [InlineData("abc", 1, 3, "knife,knife,knife", "1", false)]
+    [InlineData("14", 3, 3, "knife,knife,knife", "3", false)]     // past the last map
+    [InlineData("14", -1, 3, "knife,knife,knife", "-1", false)]
+    [InlineData("14", 1, 3, "knife", "1", false)]     // no map side for the map
+    [InlineData("14", 1, 3, "knife,knife,knife", "2", false)]     // file and config disagree
+    [InlineData("14", 1, 3, "knife,team1_CT,knife", "1", false)]     // unknown map side
+    [InlineData("14", 1, 3, "knife,,knife", "1", false)]
+    public void PreliveError(string? matchId, int mapNumber, int maps, string sides, string? fileMapNumber, bool valid) =>
+        Assert.Equal(valid, BackupLogic.GetPreliveError(matchId, mapNumber, maps, sides.Split(','), fileMapNumber) == null);
+
+    [Theory]
+    [InlineData(false, "", "matchzy_14_1_prelive.json", false)]     // warmup after a restart: loads at once
+    [InlineData(true, "", "matchzy_14_1_prelive.json", true)]
+    [InlineData(true, "matchzy_14_2_prelive.json", "matchzy_14_1_prelive.json", true)]
+    [InlineData(true, "matchzy_14_1_prelive.json", "matchzy_14_1_prelive.json", false)]     // repeated
+    public void PreliveNeedsConfirm(bool matchStarted, string confirmFile, string file, bool expected) =>
+        Assert.Equal(expected, BackupLogic.PreliveNeedsConfirm(matchStarted, confirmFile, file));
 
     [Fact]
     public void PreliveListLine()

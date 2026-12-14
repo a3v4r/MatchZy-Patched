@@ -90,13 +90,22 @@ namespace MatchZy
 
         // Why a between-maps backup cannot be loaded (for the log), or null. mapNumber is the backup's match config
         // CurrentMapNumber, fileMapNumber its "mapnumber".
-        public static string? GetPreliveError(string? matchId, int mapNumber, int maplistCount, int mapSidesCount, string? fileMapNumber)
+        public static string? GetPreliveError(string? matchId, int mapNumber, int maplistCount, IReadOnlyList<string> mapSides, string? fileMapNumber)
         {
             if (!long.TryParse(matchId, out _)) return "no match id";
             if (mapNumber < 0 || mapNumber >= maplistCount) return $"map number {mapNumber} is not in the map list ({maplistCount} maps)";
-            if (mapNumber >= mapSidesCount) return $"no map side for map number {mapNumber}";
+            if (mapNumber >= mapSides.Count) return $"no map side for map number {mapNumber}";
+            // SetMapSides leaves the knife flag and sides as they were for any other value.
+            if (mapSides[mapNumber] is not ("knife" or "team1_ct" or "team1_t" or "team2_ct" or "team2_t")) return $"unknown map side \"{mapSides[mapNumber]}\" for map number {mapNumber}";
             if (fileMapNumber != null && fileMapNumber != mapNumber.ToString()) return $"mapnumber {fileMapNumber} does not match the match config ({mapNumber})";
             return null;
+        }
+
+        // A between-maps backup replaces the running match, so in a started match (knife, side selection, live) it is only
+        // loaded when the same file is given twice in a row. True: refuse this time and remember the file.
+        public static bool PreliveNeedsConfirm(bool matchStarted, string confirmFileName, string fileName)
+        {
+            return matchStarted && confirmFileName != fileName;
         }
 
         // matchzy_listbackups line of a between-maps backup: "<file> <timestamp> <team1> <team2> <map> prelive <series1> <series2>".

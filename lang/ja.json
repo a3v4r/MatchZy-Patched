@@ -141,6 +141,7 @@
   "matchzy.restore.incomplete": "バックアップ {0} には完全なラウンドデータがないため、何も復元されませんでした。",
   "matchzy.restore.preliveloaded": "Series continues from map {0} ({1}), series score {2} {3}-{4} {5}. The map starts after the ready-up.",
   "matchzy.restore.preliveinvalid": "Backup {0} cannot be used to continue the series, nothing was loaded.",
+  "matchzy.restore.prelivematchstarted": "Match {0} has started, loading backup {1} would reset it to the warmup of the backup's map. Run the same command again to load it.",
   "matchzy.cc.endmatchnomatch": "読み込み中または進行中の試合がないため、勝者を指定して終了できる試合がありません。リセットするにはチームを指定せずに .forceend を使用してください。",
   "matchzy.pm.importnadeinvalid": "無効なラインナップコードです: 位置と角度は6つの数値である必要があります。",
   "matchzy.pm.lineupinvalid": "ラインナップ {0} の位置または角度が無効なため、ロードできません。",

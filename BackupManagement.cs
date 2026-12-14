@@ -19,6 +19,8 @@ namespace MatchZy
         public bool isRoundRestoring = false;
         public bool isRoundRestorePending = false;
         public string pendingRestoreFileName = "";
+        // Between-maps backup refused once because the match had started (loaded on the second try).
+        public string preliveConfirmFileName = "";
 
         public Dictionary<string, bool> stopData = new()
         {
@@ -638,17 +640,34 @@ namespace MatchZy
         {
             backupData.TryGetValue("matchid", out var matchIdValue);
             backupData.TryGetValue("mapnumber", out var fileMapNumber);
-            MatchConfig? config = backupData.TryGetValue("match_config", out var configJson)
-                ? Newtonsoft.Json.JsonConvert.DeserializeObject<MatchConfig>(configJson) : null;
-            Team? team1 = backupData.TryGetValue("team1", out var team1Json) ? Newtonsoft.Json.JsonConvert.DeserializeObject<Team>(team1Json) : null;
-            Team? team2 = backupData.TryGetValue("team2", out var team2Json) ? Newtonsoft.Json.JsonConvert.DeserializeObject<Team>(team2Json) : null;
-            string? error = config == null || team1 == null || team2 == null
+            MatchConfig? config = null;
+            Team? team1 = null, team2 = null;
+            string? error = null;
+            try
+            {
+                config = backupData.TryGetValue("match_config", out var configJson)
+                    ? Newtonsoft.Json.JsonConvert.DeserializeObject<MatchConfig>(configJson) : null;
+                team1 = backupData.TryGetValue("team1", out var team1Json) ? Newtonsoft.Json.JsonConvert.DeserializeObject<Team>(team1Json) : null;
+                team2 = backupData.TryGetValue("team2", out var team2Json) ? Newtonsoft.Json.JsonConvert.DeserializeObject<Team>(team2Json) : null;
+            }
+            catch (Newtonsoft.Json.JsonException e)
+            {
+                error = $"invalid JSON: {e.Message}";
+            }
+            error ??= config == null || team1 == null || team2 == null
                 ? "no match config or teams"
-                : BackupLogic.GetPreliveError(matchIdValue, config.CurrentMapNumber, config.Maplist.Count, config.MapSides.Count, fileMapNumber);
+                : BackupLogic.GetPreliveError(matchIdValue, config.CurrentMapNumber, config.Maplist.Count, config.MapSides, fileMapNumber);
             if (error != null)
             {
                 Log($"[LoadPreliveBackup] {fileName} cannot be loaded: {error}");
                 ReplyToUserCommand(player, Localizer["matchzy.restore.preliveinvalid", fileName]);
+                return false;
+            }
+            if (BackupLogic.PreliveNeedsConfirm(matchStarted, preliveConfirmFileName, fileName))
+            {
+                preliveConfirmFileName = fileName;
+                Log($"[LoadPreliveBackup] {fileName} not loaded: match {liveMatchId} has started, waiting for the command to be repeated");
+                ReplyToUserCommand(player, Localizer["matchzy.restore.prelivematchstarted", liveMatchId, fileName]);
                 return false;
             }
 
@@ -664,6 +683,9 @@ namespace MatchZy
             isMatchSetup = true;
             isRoundRestoring = false;
             readyTimeWaitingUsed = 0;
+            loadedConfigFile = fileName;
+            // sv_load_forced_client_names_file is not kept over a server restart: write and load the names file again.
+            LoadClientNames();
 
             string mapName = matchConfig.Maplist[matchConfig.CurrentMapNumber];
             // Before the sides: the match cvars may include matchzy_knife_enabled_default, which the map side overrides.

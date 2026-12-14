@@ -28,6 +28,7 @@
   "matchzy.restore.incomplete": "Backup {0} has no complete round data, nothing was restored.",
   "matchzy.restore.preliveloaded": "Series continues from map {0} ({1}), series score {2} {3}-{4} {5}. The map starts after the ready-up.",
   "matchzy.restore.preliveinvalid": "Backup {0} cannot be used to continue the series, nothing was loaded.",
+  "matchzy.restore.prelivematchstarted": "Match {0} has started, loading backup {1} would reset it to the warmup of the backup's map. Run the same command again to load it.",
   "matchzy.restore.stopcommandrequiresnodamage": "A request to restart the round cannot be given once a player has damaged any opposing player.",
 
   "matchzy.backup.stopduringhalftime": "You cannot use this command during halftime.",

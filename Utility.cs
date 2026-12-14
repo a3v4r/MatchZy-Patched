@@ -483,6 +483,7 @@ namespace MatchZy
 
                 isRoundRestorePending = false;
                 pendingRestoreFileName = "";
+                preliveConfirmFileName = "";
                 playerHasTakenDamage = false;
 
                 // Unready all players
