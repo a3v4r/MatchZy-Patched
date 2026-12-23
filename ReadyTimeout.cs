@@ -23,11 +23,11 @@ namespace MatchZy
 
         public bool IsJoinReadyMode() => isMatchSetup && readyMode == 1;
 
-        // Getting ready never starts a map (or a queued round restore), only an admin does. Map selection still starts on its own.
+        // Getting ready never starts a map, the map selection or a queued round restore, only an admin does.
         public bool isAdminStartOnly = true;
-        private bool IsWaitingForAdminStart() => isAdminStartOnly && !isPreVeto;
+        private bool IsWaitingForAdminStart() => isAdminStartOnly;
 
-        [ConsoleCommand("matchzy_admin_start_only", "Whether a map starts only when an admin uses .start (css_start), even if everyone is ready. Default value: true")]
+        [ConsoleCommand("matchzy_admin_start_only", "Whether a map (or map selection) starts only when an admin uses .start (css_start), even if everyone is ready. Default value: true")]
         public void AdminStartOnlyCommand(CCSPlayerController? player, CommandInfo command)
         {
             if (player != null) return;
