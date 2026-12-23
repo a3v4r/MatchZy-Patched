@@ -15,7 +15,17 @@ namespace MatchZy
         public int warningsPrinted = 0;
         public int vetoCountdownTime = 5; // In Seconds
 
-        public bool mapChangePending = false;
+        // A map change after the veto or between two maps of a series is on its way: a match started now would be cut off by it.
+        private MatchTimerToken? mapChangePendingFor = null;
+        private DateTime mapChangePendingUntil = DateTime.MinValue;
+        private const float MapChangeTimeoutSeconds = 60.0f;
+        private bool mapChangePending => MatchTimerLogic.IsMapChangePending(mapChangePendingFor, CurrentMatchTimerToken(), mapChangePendingUntil, DateTime.UtcNow);
+
+        private void SetMapChangePending(float delay)
+        {
+            mapChangePendingFor = CurrentMatchTimerToken();
+            mapChangePendingUntil = DateTime.UtcNow.AddSeconds(delay + MapChangeTimeoutSeconds);
+        }
         public CounterStrikeSharp.API.Modules.Timers.Timer? vetoStateTimer = null;
         public Dictionary<string, int> vetoCaptains = new(){
             {"team1", -1},
@@ -317,9 +327,7 @@ namespace MatchZy
                 {"team1", -1},
                 {"team2", -1}
             };
-            foreach (var key in playerReadyStatus.Keys) {
-                playerReadyStatus[key] = false;
-            }
+            ResetReadyStatus();
             readyAvailable = true;
             isWarmup = true;
             StartWarmup();
@@ -348,27 +356,20 @@ namespace MatchZy
             // Also required if the map doesn't need to change.
             SetMapSides();
             ExecuteChangedConvars();
-            foreach (var key in playerReadyStatus.Keys) {
-                playerReadyStatus[key] = false;
-            }
+            ResetReadyStatus();
 
             if (IsMapReloadRequiredForGameMode(matchConfig.Wingman) || mapReloadRequired || currentMapName != mapToPlay) {
 
                 SetCorrectGameMode();
                 float delay = 7.0f;
-                mapChangePending = true;
+                SetMapChangePending(delay + 3.0f);
                 // Todo: Implement displayGotvVeto cvar
                 // if (displayGotvVeto) {
                 //     delay += GetTvDelay();
                 // }
                 MatchTimerToken vetoToken = CurrentMatchTimerToken();
                 AddTimer(delay, () => {
-                    if (!IsMatchTimerCurrent(vetoToken, "the map change after the veto"))
-                    {
-                        // Otherwise only cleared on map start, and it holds the ready-up countdown.
-                        mapChangePending = false;
-                        return;
-                    }
+                    if (!IsMatchTimerCurrent(vetoToken, "the map change after the veto")) return;
                     string nextMap = matchConfig.Maplist[matchConfig.CurrentMapNumber];
                     ChangeMap(nextMap, 3, vetoToken);
                 });
@@ -718,6 +719,7 @@ namespace MatchZy
 
         public void SkipVeto()
         {
+            if (isPaused) UnpauseMatch();
             isWarmup = true;
             readyAvailable = true;
             isPreVeto = false;

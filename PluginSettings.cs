@@ -53,6 +53,7 @@ namespace MatchZy
                 ["matchzy_remote_backup_header_value"] = Text(() => backupUploadHeaderValue, v => backupUploadHeaderValue = v),
                 ["matchzy_time_to_start"] = Int(() => timeToStart, v => timeToStart = Math.Max(0, v)),
                 ["matchzy_time_to_start_veto"] = Int(() => timeToStartVeto, v => timeToStartVeto = Math.Max(0, v)),
+                ["matchzy_admin_start_only"] = Bool(() => isAdminStartOnly, v => isAdminStartOnly = v),
                 ["matchzy_ready_mode"] = Int(() => readyMode, v => readyMode = v == 1 ? 1 : 0),
                 ["matchzy_join_start_delay"] = Int(() => joinStartDelay, v => joinStartDelay = Math.Max(0, v)),
                 ["matchzy_side_selection_timeout"] = Int(() => sideSelectionTimeout, v => sideSelectionTimeout = Math.Max(0, v)),

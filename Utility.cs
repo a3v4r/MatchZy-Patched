@@ -154,6 +154,12 @@ namespace MatchZy
         private void SendUnreadyPlayersMessage()
         {
             if (!isWarmup || matchStarted) return;
+            if (IsWaitingForAdminStart() && !mapChangePending && isMatchSetup && IsTeamReady((int)CsTeam.CounterTerrorist, log: false)
+                && IsTeamReady((int)CsTeam.Terrorist, log: false) && IsTeamReady((int)CsTeam.Spectator, log: false))
+            {
+                PrintToAllChat(Localizer["matchzy.ready.waitingforadmin"]);
+                return;
+            }
             if (IsJoinReadyMode())
             {
                 // Join mode: nobody needs to type .ready; say how many players each team still needs (or that it is starting).
@@ -192,7 +198,11 @@ namespace MatchZy
             else
             {
                 int countOfReadyPlayers = playerReadyStatus.Count(kv => kv.Value == true);
-                if (isMatchSetup)
+                if (IsWaitingForAdminStart() && !isMatchSetup && countOfReadyPlayers > 0 && countOfReadyPlayers >= minimumReadyRequired)
+                {
+                    PrintToAllChat(Localizer["matchzy.ready.waitingforadmin"]);
+                }
+                else if (isMatchSetup)
                 {
                     // Server.PrintToChatAll($"{chatPrefix} Current ready players: {ChatColors.Green}{countOfReadyPlayers}{ChatColors.Default}");
                     PrintToAllChat(Localizer["matchzy.utility.readyplayers", countOfReadyPlayers]);
@@ -777,7 +787,7 @@ namespace MatchZy
         // or other ready changes cannot skip it.
         private void CheckLiveRequired(bool fromJoinCountdown = false)
         {
-            if (!readyAvailable || matchStarted) return;
+            if (!readyAvailable || matchStarted || mapChangePending || IsWaitingForAdminStart()) return;
             if (IsJoinReadyMode() && !fromJoinCountdown) return;
 
             // Todo: Implement a same ready system for both pug and match
@@ -1038,7 +1048,9 @@ namespace MatchZy
                 if (!isMatchSetup) return;
                 // The series may have been stopped (and another match loaded) during the delay.
                 if (!IsMatchTimerCurrent(nextMapToken, $"the change to the next map {nextMap}")) return;
+                SetMapChangePending(3.0f);
                 ChangeMap(nextMap, 3.0f, nextMapToken);
+                ResetReadyStatus();
                 matchStarted = false;
                 readyAvailable = true;
                 isPaused = false;
@@ -1071,6 +1083,11 @@ namespace MatchZy
                 {
                     KickBots();
                     Server.ExecuteCommand($"changelevel \"{mapName}\"");
+                }
+                else
+                {
+                    Log($"[ChangeMap] {mapName} is not on the server, the map is not changed");
+                    mapChangePendingFor = null;
                 }
             });
         }

@@ -3,7 +3,7 @@ Most of the commands can also be used using ! prefix instead of . (like !ready)
 
 - `.ready` Marks the player ready (Alias: `.r`)
 - `.unready` Marks the player unready (Alias: `.ur`, `.notready`)
-- `.forceready` Force-readies the player's team (Only works when using Match setup using JSON/Get5)
+- `.forceready` Force-readies the player's team for the current map (Only works when using Match setup using JSON/Get5)
 - `.pause` Pauses the match in freezetime (Tactical or normal pause, depends on `matchzy_use_pause_command_for_tactical_pause`).
 - `.tech` Pauses the match in freezetime (technical pause, limited by `matchzy_max_tech_pauses`).
 - `.unpause` Request for unpausing the match. Both teams need to type .unpause to unpause the match. In a technical pause, the pausing team can cancel it before it takes effect, and any one team can unpause once `matchzy_tech_pause_time` has passed.
@@ -63,7 +63,7 @@ Most of the commands can also be used using ! prefix instead of . (like !ready)
 
 # Admin Commands
 
-- `.start` Force starts a match.
+- `.start` Starts the map (or map selection), also if not everyone is ready. The only way to start a map unless `matchzy_admin_start_only` is `false`.
 - `.restart` Force restarts/resets a match. (Alias: `.rr`)
 - `.endmatch` Ends the current match without a winner: `series_end` is sent, the match gets an end time in the database and the match config cvars are restored. (Alias: `.forceend`). `.endmatch team1` / `.endmatch team2` (or `get5_endmatch team1|team2` from the server console) ends a loaded or running match with that team as the winner (reported with the series score needed to win, e.g. 1-0 in a BO1).
 - `.forcepause` Pauses the match as an admin (Players cannot unpause the admin-paused match). (Alias: `.fp`)

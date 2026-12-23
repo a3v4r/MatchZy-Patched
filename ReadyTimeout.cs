@@ -23,6 +23,17 @@ namespace MatchZy
 
         public bool IsJoinReadyMode() => isMatchSetup && readyMode == 1;
 
+        // Getting ready never starts a map (or a queued round restore), only an admin does. Map selection still starts on its own.
+        public bool isAdminStartOnly = true;
+        private bool IsWaitingForAdminStart() => isAdminStartOnly && !isPreVeto;
+
+        [ConsoleCommand("matchzy_admin_start_only", "Whether a map starts only when an admin uses .start (css_start), even if everyone is ready. Default value: true")]
+        public void AdminStartOnlyCommand(CCSPlayerController? player, CommandInfo command)
+        {
+            if (player != null) return;
+            isAdminStartOnly = ParseBoolSetting(GetSettingArgument(command), isAdminStartOnly);
+        }
+
         // Seconds of ready-up time used in the current phase (Get5: g_ReadyTimeWaitingUsed).
         private int readyTimeWaitingUsed = 0;
         private ReadyPhase lastReadyPhase = ReadyPhase.None;
@@ -155,7 +166,7 @@ namespace MatchZy
                     joinStartSecondsLeft = null;
                     return;
                 }
-                if (IsJoinReadyMode())
+                if (IsJoinReadyMode() && !IsWaitingForAdminStart())
                 {
                     // Also for a pending backup restore: it starts once everyone has joined, like the match itself.
                     HandleJoinStartCountdown();
@@ -174,7 +185,12 @@ namespace MatchZy
                 bool team2Ready = IsTeamReady(GetTeamSideNumber("team2"), log: false);
 
                 ReadyTimeOutcome outcome = ReadyTimeLogic.Check(team1Ready, team2Ready, timeLimit, readyTimeWaitingUsed);
-                if (outcome == ReadyTimeOutcome.Ready) return;
+                if (outcome == ReadyTimeOutcome.Ready)
+                {
+                    // The wait for the admin is not the teams' time: a player leaving during it must not forfeit the match at once.
+                    if (IsWaitingForAdminStart()) readyTimeWaitingUsed = 0;
+                    return;
+                }
 
                 if (outcome == ReadyTimeOutcome.Waiting)
                 {

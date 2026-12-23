@@ -413,6 +413,7 @@ namespace MatchZy
                 if (IsMapReloadRequiredForGameMode(matchConfig.Wingman) || mapReloadRequired || currentMapName != mapName) 
                 {
                     SetCorrectGameMode();
+                    SetMapChangePending(0);
                     ChangeMap(mapName, 0);
                     mapChangesOnLoad = true;
                 }
@@ -423,6 +424,7 @@ namespace MatchZy
             } 
 
             readyAvailable = true;
+            LeavePracticeForMatch();
 
             // This is done before starting warmup so that cvars like get5_remote_log_url are set properly to send the events
             ExecuteChangedConvars();
@@ -455,6 +457,14 @@ namespace MatchZy
 
             Log($"[LoadMatchFromJSON] Success with matchid: {liveMatchId}!");
             return true;
+        }
+
+        // .start is refused in practice mode, so a match loaded during it could not be started.
+        private void LeavePracticeForMatch()
+        {
+            if (isPractice) ExecUnpracCommands();
+            isPractice = false;
+            isDryRun = false;
         }
 
         private void ResetReadyStatus()

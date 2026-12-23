@@ -25,6 +25,7 @@ public class MatchCvarTests
     [InlineData("get5_remote_log_url", "https://panel.example.com/events")]
     [InlineData("matchzy_remote_log_header_value", "Bearer abc.def")]
     [InlineData("matchzy_enable_damage_report", "false")]
+    [InlineData("matchzy_admin_start_only", "false")]
     [InlineData("matchzy_hostname_format", "{TEAM1} vs {TEAM2}")]
     [InlineData("matchzy_demo_path", "MatchZy/")]
     [InlineData("matchzy_demo_path", "")]

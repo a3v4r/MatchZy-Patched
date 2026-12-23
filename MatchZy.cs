@@ -400,7 +400,9 @@ namespace MatchZy
                 isDemoRecording = false;
                 CancelPendingDemoRecording();
                 // The map change the veto waited for is done; the next ready-up phase gets the full time.
-                mapChangePending = false;
+                mapChangePendingFor = null;
+                // .forceready is for one map: the next one waits for all players again.
+                ResetReadyStatus();
                 readyTimeWaitingUsed = 0;
                 ResetTechPauses();
                 bombStats.Clear();

@@ -108,6 +108,11 @@ public partial class MatchZy
     {
         Log($"{readyAvailable} {isMatchSetup} {allowForceReady} {IsPlayerValid(player)}");
         if (!readyAvailable || !isMatchSetup || !allowForceReady || !IsPlayerValid(player)) return;
+        if (mapChangePending)
+        {
+            ReplyToUserCommand(player, Localizer["matchzy.ready.mapchange"]);
+            return;
+        }
 
         int minReady = GetTeamMinReady(player!.TeamNum);
         (int playerCount, int readyCount) = GetTeamPlayerCount(player!.TeamNum, false);

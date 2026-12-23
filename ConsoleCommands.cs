@@ -68,7 +68,12 @@ namespace MatchZy
             Log($"[!ready command] Sent by: {player.UserId} readyAvailable: {readyAvailable} matchStarted: {matchStarted}");
             if (IsJoinReadyMode() && readyAvailable && !matchStarted)
             {
-                PrintToPlayerChat(player, Localizer["matchzy.ready.joinmode"]);
+                PrintToPlayerChat(player, Localizer[IsWaitingForAdminStart() ? "matchzy.ready.adminstart" : "matchzy.ready.joinmode"]);
+                return;
+            }
+            if (readyAvailable && !matchStarted && mapChangePending)
+            {
+                PrintToPlayerChat(player, Localizer["matchzy.ready.mapchange"]);
                 return;
             }
             if (readyAvailable && !matchStarted)
@@ -104,7 +109,7 @@ namespace MatchZy
             Log($"[!unready command] {player.UserId}");
             if (IsJoinReadyMode() && readyAvailable && !matchStarted)
             {
-                PrintToPlayerChat(player, Localizer["matchzy.ready.joinmode"]);
+                PrintToPlayerChat(player, Localizer[IsWaitingForAdminStart() ? "matchzy.ready.adminstart" : "matchzy.ready.joinmode"]);
                 return;
             }
             if (readyAvailable && !matchStarted)
@@ -607,6 +612,14 @@ namespace MatchZy
                 {
                     //ReplyToUserCommand(player, "Start command cannot be used if match is already started! If you want to unpause, please use .unpause");
                     ReplyToUserCommand(player, Localizer["matchzy.cc.startmatchstarted"]);
+                }
+                else if (mapChangePending)
+                {
+                    ReplyToUserCommand(player, Localizer["matchzy.ready.mapchange"]);
+                }
+                else if (isVeto)
+                {
+                    ReplyToUserCommand(player, Localizer["matchzy.cc.startduringveto"]);
                 }
                 else
                 {

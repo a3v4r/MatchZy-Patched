@@ -67,6 +67,9 @@ Again, inside `csgo/cfg/MatchZy`, a file named `config.cfg` should be present. T
 ####`matchzy_time_to_start_veto`
 :   Same as [`matchzy_time_to_start`](#matchzy_time_to_start), for readying up for map selection (Get5's `get5_time_to_start_veto`). Set to 0 for no limit.<br>**`Default: 0`**
 
+####`matchzy_admin_start_only`
+:   Whether a map starts only when an admin uses `.start` (`css_start` from the console / RCON), even if everyone is ready. `.ready` and `.forceready` then only mark players ready, and a queued round restore also waits for the admin. Applies to every map, with or without a match config. Map selection still starts once the teams are ready. Set to `false` to start the map on its own once everyone is ready.<br>**`Default: true`**
+
 ####`matchzy_ready_mode`
 :   How teams get ready in a loaded match. `0`: players type `.ready`. `1`: joining is ready: a team is ready once `min_players_to_ready` of its players (coaches do not count) have joined their side, and the match (or the map selection, or a pending backup restore) starts on its own [`matchzy_join_start_delay`](#matchzy_join_start_delay) seconds after everyone has joined. A player leaving during that countdown stops it. `.ready` / `.unready` are not needed and say so. Works together with [`matchzy_time_to_start`](#matchzy_time_to_start): teams that have not joined in time forfeit, or the series ends in a tie.<br>**`Default: 0`**
 

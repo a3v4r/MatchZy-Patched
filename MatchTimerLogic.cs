@@ -8,5 +8,10 @@ namespace MatchZy
     public static class MatchTimerLogic
     {
         public static bool IsStillCurrent(MatchTimerToken scheduled, MatchTimerToken current) => scheduled == current;
+
+        // The change is dropped with its match. It also stops blocking the ready-up once the map should long have started
+        // (e.g. a workshop map that does not load), so that the match can still be started.
+        public static bool IsMapChangePending(MatchTimerToken? scheduledFor, MatchTimerToken current, DateTime until, DateTime now) =>
+            scheduledFor.HasValue && IsStillCurrent(scheduledFor.Value, current) && now < until;
     }
 }

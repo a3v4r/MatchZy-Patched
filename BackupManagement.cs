@@ -315,6 +315,25 @@ namespace MatchZy
 
                 isRoundRestoring = true;
 
+                // The backup's maps are chosen already: with map selection still open, .ready would start the restored round.
+                // Map selection, practice and sleep mode have no MatchZy warmup: the restore needs one to wait in.
+                bool warmupRequired = isVeto || (!matchStarted && !isWarmup);
+                if (isVeto)
+                {
+                    vetoStateTimer?.Kill();
+                    vetoStateTimer = null;
+                    warningsPrinted = 0;
+                    if (isPaused) UnpauseMatch();
+                }
+                if (warmupRequired)
+                {
+                    isWarmup = true;
+                    readyAvailable = true;
+                }
+                isPreVeto = false;
+                isVeto = false;
+                LeavePracticeForMatch();
+
                 // Decided before the backup replaces the match id and map number. Applied when the round is actually restored
                 // (after a map change or once a queued restore goes live), since the counts are reset on map start.
                 backupData.TryGetValue("map_name", out var backupMapName);
@@ -397,6 +416,7 @@ namespace MatchZy
                         Log($"[RestoreRoundBackup] game_mode {GetGameMode()} / game_type {GetGameType()} does not match the match (wingman: {matchConfig.Wingman}), reloading {mapToLoad}");
                         SetCorrectGameMode();
                     }
+                    SetMapChangePending(0);
                     ChangeMap(mapToLoad, 0);
                     isRoundRestorePending = true;
                     pendingRestoreFileName = fileName;
@@ -405,10 +425,11 @@ namespace MatchZy
                 }
 
                 // This is done after checking map_name so that we load the correct map first
-                if (gameRules.WarmupPeriod)
+                if (gameRules.WarmupPeriod || warmupRequired)
                 {
                     if (!isRoundRestorePending)
                     {
+                        if (warmupRequired) StartWarmup();
                         isRoundRestorePending = true;
                         pendingRestoreFileName = fileName;
                         // Nothing is restored yet: it happens when the match goes live (or when the command is run again).
@@ -672,6 +693,7 @@ namespace MatchZy
             }
 
             // Like loading a match: whatever is loaded or running (and its timers, demo, queued restore) is dropped first.
+            LeavePracticeForMatch();
             ResetMatch(false);
             liveMatchId = long.Parse(matchIdValue!);
             matchConfig = config!;
@@ -695,6 +717,7 @@ namespace MatchZy
             if (mapChanges)
             {
                 SetCorrectGameMode();
+                SetMapChangePending(0);
                 ChangeMap(mapName, 0, CurrentMatchTimerToken());
             }
             StartWarmup();
