@@ -2,6 +2,7 @@
 
 # Unreleased
 
+- Added `matchzy_live_map <seconds>` (server console / RCON only): for that long, at most 60 seconds, MatchZy sends a `live_map` event to the remote log URL four times a second with the positions, view direction and health of the players, the bomb and the grenades, for a live map in a panel. The panel repeats the command while somebody watches; without it nothing is collected or sent.
 - Fixed a match starting on the old map: after the map veto, and between two maps of a series, `.ready`, `.forceready` and `.start` (`css_start`) worked while the map change was already on its way, so the knife or live phase began and was cut off by it. They are now refused with a message until the new map has loaded. If the map does not change within a minute, the match can be started as before.
 - `.forceready` now counts for one map only: it is cleared after the map veto and on every map change. Before, it stayed in force for the whole series, so the next map could start with only `min_players_to_ready` players ready while others were still loading. A team playing short has to use it on each map.
 - **Changed default:** a map and the map selection now start only when an admin uses `.start` (`css_start`), even if everyone is ready: `.ready` and `.forceready` only mark players ready, and the chat says that the teams wait for an admin. Also for matches without a config and for a queued round restore. The ready-up time limit does not run while ready teams wait for the admin. `matchzy_admin_start_only false` brings the automatic start back.

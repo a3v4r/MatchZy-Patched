@@ -662,6 +662,7 @@ namespace MatchZy
             RegisterListener<Listeners.OnEntityDeleted>(OnEntityDeletedHandler);
             RegisterEventHandler<EventDecoyStarted>(EventDecoyDetonateHandler);
             RegisterLiveEventHandlers();
+            RegisterLiveMapHandlers();
 
             Console.WriteLine($"[{ModuleName} {ModuleVersion} LOADED] MatchZy by WD- (https://github.com/shobhit-pathak/) {GetBuildDescription()}");
         }
